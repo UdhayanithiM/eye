@@ -1,6 +1,8 @@
+// In file: DoctorSettingsActivity.java
 package com.example.ambieye;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.widget.Button;
@@ -10,18 +12,42 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
+// --- ADD DATABASE IMPORTS ---
+import com.example.ambieye.db.AppDatabase;
+import com.example.ambieye.db.UserEntity;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+// --- END IMPORTS ---
+
+
 public class DoctorSettingsActivity extends AppCompatActivity {
 
-    private SignUpActivity.User currentUser;
+    // --- REMOVED old currentUser variable ---
     private TextView userName, userEmail, doctorCodeText;
+
+    // --- ADD DB AND EXECUTOR ---
+    private AppDatabase db;
+    private ExecutorService executor;
+    private int localUserId; // Variable to store the user's ID
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Use the new layout file
         setContentView(R.layout.activity_doctor_settings);
 
-        currentUser = (SignUpActivity.User) getIntent().getSerializableExtra("USER");
+        // --- GET LOCAL_USER_ID from Intent ---
+        // This ID is passed from DoctorDashboardActivity
+        localUserId = getIntent().getIntExtra("LOCAL_USER_ID", -1);
+        if (localUserId == -1) {
+            // This is a safety check in case the ID was not passed
+            Toast.makeText(this, "Error: User ID not found.", Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+
+        // --- INITIALIZE DB AND EXECUTOR ---
+        db = AppDatabase.getDatabase(getApplicationContext());
+        executor = Executors.newSingleThreadExecutor();
 
         // Setup Toolbar
         Toolbar toolbar = findViewById(R.id.toolbar);
@@ -37,22 +63,14 @@ public class DoctorSettingsActivity extends AppCompatActivity {
         Button logoutBtn = findViewById(R.id.logoutBtn);
         Button deleteAccountBtn = findViewById(R.id.deleteAccountBtn);
 
-        // Set user info
-        if (currentUser != null) {
-            userName.setText("Dr. " + currentUser.name);
-            userEmail.setText(currentUser.email);
-
-            // This is the key part: Display the Doctor's Code
-            if (currentUser.doctorId != null && !currentUser.doctorId.isEmpty()) {
-                doctorCodeText.setText(currentUser.doctorId);
-            } else {
-                // Set a default code if it's missing (like from your test user)
-                doctorCodeText.setText("12345"); // Fallback
-            }
-        }
+        // --- LOAD USER DATA FROM DATABASE ---
+        loadDoctorInfo();
 
         // Set click listeners
         logoutBtn.setOnClickListener(v -> {
+            // Clear the auth token when logging out
+            clearAuthToken();
+
             Intent intent = new Intent(DoctorSettingsActivity.this, LoginActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
@@ -68,6 +86,41 @@ public class DoctorSettingsActivity extends AppCompatActivity {
         // findViewById(R.id.helpSupportBtn).setOnClickListener(v -> ...);
         // findViewById(R.id.aboutBtn).setOnClickListener(v -> ...);
         // findViewById(R.id.privacyBtn).setOnClickListener(v -> ...);
+    }
+
+    private void loadDoctorInfo() {
+        // Run database query on a background thread
+        executor.execute(() -> {
+            UserEntity doctor = db.userDao().findById(localUserId);
+
+            // Switch back to the UI thread to update the views
+            runOnUiThread(() -> {
+                if (doctor != null) {
+                    userName.setText("Dr. " + doctor.fullName);
+                    userEmail.setText(doctor.email);
+
+                    // --- THIS IS THE FIX ---
+                    // Display the Doctor's Code from the local database
+                    if (doctor.doctor_id_code != null && !doctor.doctor_id_code.isEmpty()) {
+                        doctorCodeText.setText(doctor.doctor_id_code);
+                    } else {
+                        // This might happen if login failed to save the code
+                        doctorCodeText.setText("N/A");
+                    }
+                } else {
+                    // This shouldn't happen if login was successful
+                    Toast.makeText(this, "Could not load doctor details", Toast.LENGTH_SHORT).show();
+                }
+            });
+        });
+    }
+
+    private void clearAuthToken() {
+        // Clear the stored auth token from SharedPreferences
+        SharedPreferences prefs = getSharedPreferences("EyeNovaPrefs", MODE_PRIVATE);
+        SharedPreferences.Editor editor = prefs.edit();
+        editor.remove("AUTH_TOKEN");
+        editor.apply();
     }
 
     @Override

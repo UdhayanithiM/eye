@@ -2,27 +2,50 @@ package com.example.ambieye;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.ImageButton; // <-- Import ImageButton
-import android.widget.TextView;     // <-- Import TextView
+import android.widget.ImageButton;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 
+// --- ADD DATABASE IMPORTS ---
+import com.example.ambieye.db.AppDatabase;
+import com.example.ambieye.db.UserEntity;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+// --- END IMPORTS ---
+
 public class DashboardActivity extends AppCompatActivity {
 
     private CardView cardActivities, cardProgress, cardReminders, cardReview, cardQueries, cardHistory;
-    private ImageButton settingsBtn; // Variable for the settings button
-    private TextView usernameText;   // Variable for the username
-    private SignUpActivity.User currentUser; // Variable to hold the logged-in user
+    private ImageButton settingsBtn;
+    private TextView usernameText;
+
+    // --- REMOVED old currentUser variable ---
+
+    // --- ADD DB, EXECUTOR, AND USER ID ---
+    private AppDatabase db;
+    private ExecutorService executor;
+    private int localUserId;
+    private UserEntity currentUserEntity; // To store the loaded user
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_dashboard);
 
-        // --- Get the User object passed from LoginActivity ---
-        currentUser = (SignUpActivity.User) getIntent().getSerializableExtra("USER");
+        // --- Get the LOCAL_USER_ID passed from LoginActivity ---
+        localUserId = getIntent().getIntExtra("LOCAL_USER_ID", -1);
+        if (localUserId == -1) {
+            Toast.makeText(this, "Error: User ID not found.", Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+
+        // --- Initialize DB and Executor ---
+        db = AppDatabase.getDatabase(getApplicationContext());
+        executor = Executors.newSingleThreadExecutor();
 
         // --- Find all views by their ID ---
         cardActivities = findViewById(R.id.cardActivities);
@@ -31,25 +54,21 @@ public class DashboardActivity extends AppCompatActivity {
         cardReview = findViewById(R.id.cardReview);
         cardQueries = findViewById(R.id.cardQueries);
         cardHistory = findViewById(R.id.cardHistory);
+        settingsBtn = findViewById(R.id.settingsBtn);
+        usernameText = findViewById(R.id.usernameText);
 
-        settingsBtn = findViewById(R.id.settingsBtn);   // Find the settings button
-        usernameText = findViewById(R.id.usernameText); // Find the username text view
+        // --- Load user data from DB ---
+        loadPatientInfo();
 
-        // --- Set the username on the dashboard ---
-        if (currentUser != null) {
-            usernameText.setText(currentUser.name);
-        }
-
-        // --- FIX #1: This is the corrected click listener ---
+        // --- Click listener for settings button ---
         settingsBtn.setOnClickListener(v -> {
-            // It now correctly opens SettingsActivity.java (the Patient Settings Page)
             Intent intent = new Intent(DashboardActivity.this, SettingsActivity.class);
-            // Pass the current user's data to the settings page
-            intent.putExtra("USER", currentUser);
+            // --- PASS THE LOCAL_USER_ID, NOT THE OLD OBJECT ---
+            intent.putExtra("LOCAL_USER_ID", localUserId);
             startActivity(intent);
         });
 
-        // --- Click listeners for the 6 cards (your original code) ---
+        // --- Click listeners for the 6 cards ---
         cardActivities.setOnClickListener(v -> {
             Intent intent = new Intent(DashboardActivity.this, GamesDashboardActivity.class);
             startActivity(intent);
@@ -75,10 +94,33 @@ public class DashboardActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        // --- FIX #2: Removed the incorrect note. HistoryActivity.java exists. ---
         cardHistory.setOnClickListener(v -> {
             Intent intent = new Intent(DashboardActivity.this, HistoryActivity.class);
             startActivity(intent);
         });
+    }
+
+    private void loadPatientInfo() {
+        executor.execute(() -> {
+            // Get user from local database
+            currentUserEntity = db.userDao().findById(localUserId);
+
+            runOnUiThread(() -> {
+                if (currentUserEntity != null) {
+                    usernameText.setText(currentUserEntity.fullName);
+                } else {
+                    usernameText.setText("Patient"); // Fallback
+                }
+            });
+        });
+    }
+
+    // --- ADD onResume ---
+    // This will refresh the username if it's changed in SettingsActivity
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Reload info in case it changed
+        loadPatientInfo();
     }
 }

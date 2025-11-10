@@ -6,7 +6,8 @@ import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 
-@Database(entities = {UserEntity.class, GameSessionEntity.class}, version = 1, exportSchema = false)
+// --- 1. CHANGE VERSION TO 2 ---
+@Database(entities = {UserEntity.class, GameSessionEntity.class}, version = 2, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
     public abstract UserDao userDao();
@@ -20,8 +21,9 @@ public abstract class AppDatabase extends RoomDatabase {
                 if (INSTANCE == null) {
                     INSTANCE = Room.databaseBuilder(context.getApplicationContext(),
                                     AppDatabase.class, "eyenova_local_db")
-                            // --- ADD THIS LINE TO FIX THE STARTUP CRASH ---
                             .allowMainThreadQueries()
+                            // --- 2. ADD THIS LINE ---
+                            .fallbackToDestructiveMigration()
                             .build();
                 }
             }

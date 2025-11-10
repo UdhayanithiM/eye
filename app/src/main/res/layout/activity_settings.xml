@@ -9,30 +9,30 @@
     android:fitsSystemWindows="true"
     tools:context=".SettingsActivity">
 
+    <!-- ====== TOP APP BAR WITH PROFILE ====== -->
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
-        android:layout_height="300dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_auth_wave"
         android:fitsSystemWindows="true"
-        android:background="@drawable/bg_auth_wave">
+        app:elevation="0dp">
 
         <com.google.android.material.appbar.CollapsingToolbarLayout
             android:id="@+id/collapsingToolbar"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:fitsSystemWindows="true"
+            android:layout_height="wrap_content"
+            app:layout_scrollFlags="scroll|exitUntilCollapsed"
             app:contentScrim="@color/brand_primary"
-            app:layout_scrollFlags="scroll|exitUntilCollapsed|snap"
-            app:title="@string/settings"
             app:collapsedTitleTextColor="@color/brand_on_primary"
             app:expandedTitleTextColor="@android:color/transparent">
 
+            <!-- User Profile Section -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:gravity="center_horizontal"
-                android:layout_gravity="center"
                 android:padding="@dimen/spacing_large">
 
                 <de.hdodenhof.circleimageview.CircleImageView
@@ -51,7 +51,7 @@
                     android:textColor="@color/brand_on_primary"
                     android:textSize="@dimen/text_size_headline"
                     android:textStyle="bold"
-                    tools:text="Tester Patient" />
+                    tools:text="udaya" />
 
                 <TextView
                     android:id="@+id/userEmail"
@@ -60,7 +60,7 @@
                     android:layout_marginTop="@dimen/spacing_xsmall"
                     android:textColor="@color/brand_on_primary"
                     android:textSize="@dimen/text_size_body"
-                    tools:text="jdkkk@jsksk.fjdk" />
+                    tools:text="udaya@gmail.com" />
             </LinearLayout>
 
             <com.google.android.material.appbar.MaterialToolbar
@@ -74,10 +74,14 @@
         </com.google.android.material.appbar.CollapsingToolbarLayout>
     </com.google.android.material.appbar.AppBarLayout>
 
+    <!-- ====== SCROLLABLE CONTENT ====== -->
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/nestedScroll"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        app:layout_behavior="@string/appbar_scrolling_view_behavior"
+        android:paddingTop="?attr/actionBarSize"
+        android:clipToPadding="false">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -85,6 +89,7 @@
             android:orientation="vertical"
             android:padding="@dimen/spacing_large">
 
+            <!-- Edit Profile Button -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/editProfileBtn"
                 style="@style/Widget.Material3.Button.OutlinedButton"
@@ -93,6 +98,7 @@
                 android:text="@string/settings_edit_profile"
                 android:layout_gravity="center_horizontal" />
 
+            <!-- My Doctor Section -->
             <TextView
                 style="@style/Text.Headline"
                 android:layout_width="wrap_content"
@@ -100,29 +106,37 @@
                 android:text="@string/settings_my_doctor"
                 android:layout_marginTop="@dimen/spacing_xlarge" />
 
+            <!-- ✅ CLICKABLE LINK TO DOCTOR CARD -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/addDoctorCard"
                 style="@style/Widget.Ambieye.DashboardCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="0dp"
                 android:layout_marginTop="@dimen/spacing_medium"
                 android:clickable="true"
-                android:focusable="true">
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:descendantFocusability="blocksDescendants"
+                app:cardElevation="2dp"
+                app:cardUseCompatPadding="true">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
                     android:orientation="horizontal"
+                    android:gravity="center_vertical"
                     android:padding="@dimen/spacing_large">
+
                     <ImageView
+                        android:id="@+id/addDoctorIcon"
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:src="@drawable/ic_add_doctor"
                         app:tint="@color/brand_primary"
                         android:contentDescription="@null" />
+
                     <TextView
+                        android:id="@+id/addDoctorText"
                         style="@style/Text.Body"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -133,6 +147,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Account Section -->
             <TextView
                 style="@style/Text.Headline"
                 android:layout_width="wrap_content"
@@ -144,7 +159,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 style="@style/Widget.Ambieye.DashboardCard"
-                android:layout_margin="0dp"
                 android:layout_marginTop="@dimen/spacing_medium">
 
                 <LinearLayout
@@ -169,6 +183,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Logout Button -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/logoutBtn"
                 style="@style/Widget.Ambieye.Button.Dangerous"
@@ -177,6 +192,7 @@
                 android:layout_marginTop="@dimen/spacing_xxlarge"
                 android:text="@string/settings_logout" />
 
+            <!-- Delete Account Button -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/deleteAccountBtn"
                 style="@style/Widget.Material3.Button.TextButton"

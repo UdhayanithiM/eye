@@ -1,4 +1,3 @@
-// In file: db/UserEntity.java
 package com.example.ambieye.db;
 
 import androidx.room.Entity;
@@ -15,7 +14,8 @@ public class UserEntity {
     public String hashedPassword; // We will store the hash locally
     public String role; // "Patient" or "Doctor"
 
-    public String doctorIdCode; // For doctors
+    // --- RENAMED FOR CONSISTENCY ---
+    public String doctor_id_code; // For doctors (was doctorIdCode)
     public Integer linkedDoctorId; // For patients
 
     public String age; // From your original file
@@ -25,4 +25,11 @@ public class UserEntity {
     public Integer serverId;
 
     public boolean isSynced; // Important for offline sync
+
+    // --- ADD FIELDS FOR SECURITY QUESTIONS ---
+    public String securityQuestion1;
+    public String securityAnswer1;
+    public String securityQuestion2;
+    public String securityAnswer2;
+    // --- END OF ADD ---
 }

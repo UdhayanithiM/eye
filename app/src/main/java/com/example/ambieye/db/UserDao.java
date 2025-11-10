@@ -4,7 +4,8 @@ package com.example.ambieye.db;
 import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.Query;
-import androidx.room.Update; // <-- 1. ADD THIS IMPORT
+import androidx.room.Update;
+import androidx.room.OnConflictStrategy; // <-- 1. ADD THIS IMPORT
 
 import java.util.List;
 
@@ -14,8 +15,10 @@ public interface UserDao {
     @Query("SELECT * FROM users WHERE email = :email LIMIT 1")
     UserEntity findByEmail(String email);
 
-    @Insert
+    // --- 2. MODIFY THIS LINE ---
+    @Insert(onConflict = OnConflictStrategy.REPLACE) // This will insert OR update
     void insert(UserEntity user);
+    // --- END OF MODIFY ---
 
     @Query("SELECT * FROM users WHERE id = :userId LIMIT 1")
     UserEntity findById(int userId);
@@ -23,8 +26,6 @@ public interface UserDao {
     @Query("SELECT * FROM users WHERE linkedDoctorId = :doctorId ORDER BY fullName")
     List<UserEntity> getPatientsForDoctor(int doctorId);
 
-    // --- 2. ADD THIS METHOD ---
     @Update
     void update(UserEntity user);
-    // --- END OF ADD ---
 }

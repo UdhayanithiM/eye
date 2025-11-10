@@ -1,3 +1,4 @@
+// In file: DoctorDashboardActivity.java
 package com.example.ambieye;
 
 import android.animation.AnimatorSet;
@@ -14,7 +15,8 @@ import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-// --- NEW IMPORTS ---
+// --- NEW/UPDATED IMPORTS ---
+import com.example.ambieye.api.model.QueryResponse; // <-- FIX 1: Use QueryResponse
 import com.example.ambieye.db.AppDatabase;
 import com.example.ambieye.db.UserEntity;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -26,9 +28,8 @@ import java.util.concurrent.Executors;
 
 public class DoctorDashboardActivity extends AppCompatActivity {
 
-    // --- DELETED STATIC MAP ---
-
-    private List<Query> queryList = new ArrayList<>();
+    // --- FIX 2: Use QueryResponse ---
+    private List<QueryResponse> queryList = new ArrayList<>();
 
     // --- UPDATED USER TYPE AND NEW DB FIELDS ---
     private UserEntity currentUser;
@@ -43,7 +44,7 @@ public class DoctorDashboardActivity extends AppCompatActivity {
 
     // --- Adapter variables (will be initialized later) ---
     private RecentPatientAdapter recentPatientAdapter;
-    private RecentQueriesAdapter recentQueriesAdapter;
+    private QueryListAdapter recentQueriesAdapter; // <-- FIX 3: Use QueryListAdapter
 
 
     @Override
@@ -78,6 +79,8 @@ public class DoctorDashboardActivity extends AppCompatActivity {
 
         // --- Setup RecyclerViews (but don't set adapters yet) ---
         recentPatientsRecyclerView = findViewById(R.id.recentPatientsRecyclerView);
+        recentPatientsRecyclerView.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)); // Set to horizontal
+
         recentQueriesRecyclerView = findViewById(R.id.recentQueriesRecyclerView);
         recentQueriesRecyclerView.setLayoutManager(new LinearLayoutManager(this));
 
@@ -124,12 +127,8 @@ public class DoctorDashboardActivity extends AppCompatActivity {
             // 1. Get the current user
             currentUser = db.userDao().findById(localUserId);
 
-            // 2. Get the patient list
-            // TODO: This requires a new method in UserDao: `getPatientsForDoctor(int doctorId)`
-            // For now, we will use an empty list.
-            List<UserEntity> patientList = new ArrayList<>();
-            // When DAO is updated, this will be:
-            // List<UserEntity> patientList = db.userDao().getPatientsForDoctor(localUserId);
+            // 2. Get the patient list (from local DB)
+            List<UserEntity> patientList = db.userDao().getPatientsForDoctor(localUserId);
 
             // 3. Get the query list
             // TODO: This requires a QueryDao and QueryEntity.
@@ -145,11 +144,13 @@ public class DoctorDashboardActivity extends AppCompatActivity {
 
                     // --- INITIALIZE AND SET ADAPTERS HERE ---
                     // 4. Create and set Patient Adapter
+                    // (RecentPatientAdapter is the correct one for the dashboard)
                     recentPatientAdapter = new RecentPatientAdapter(this, patientList, currentUser.email);
                     recentPatientsRecyclerView.setAdapter(recentPatientAdapter);
 
                     // 5. Create and set Query Adapter
-                    recentQueriesAdapter = new RecentQueriesAdapter(this, queryList, currentUser.email);
+                    // --- FIX 4: Use new QueryListAdapter and its constructor ---
+                    recentQueriesAdapter = new QueryListAdapter(this, queryList);
                     recentQueriesRecyclerView.setAdapter(recentQueriesAdapter);
 
                     // Update patient count and visibility

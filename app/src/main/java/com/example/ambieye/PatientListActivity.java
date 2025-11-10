@@ -1,19 +1,24 @@
 package com.example.ambieye;
 
+import android.content.SharedPreferences; // <-- ADD
 import android.os.Bundle;
-import android.text.Editable; // Import this
-import android.text.TextWatcher; // Import this
-import android.widget.Toast; // Import this
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.widget.Toast;
+import android.view.View; // <-- ADD
+import android.widget.ProgressBar; // <-- ADD
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-// Import the new components you are using
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.textfield.TextInputEditText;
 
-// --- ADD DATABASE IMPORTS ---
+// --- ADD API AND DB IMPORTS ---
+import com.example.ambieye.api.ApiService;
+import com.example.ambieye.api.RetrofitClient;
+import com.example.ambieye.api.model.PatientInfoResponse;
 import com.example.ambieye.db.AppDatabase;
 import com.example.ambieye.db.UserEntity;
 import java.util.concurrent.ExecutorService;
@@ -22,80 +27,164 @@ import java.util.concurrent.Executors;
 
 import java.util.ArrayList;
 import java.util.List;
+import retrofit2.Call; // <-- ADD
+import retrofit2.Callback; // <-- ADD
+import retrofit2.Response; // <-- ADD
 
 public class PatientListActivity extends AppCompatActivity {
 
     private PatientListAdapter adapter;
-    private List<UserEntity> patientList = new ArrayList<>(); // Use UserEntity
     private AppDatabase db;
     private ExecutorService executor;
+    private ApiService apiService; // <-- ADD
+    private int doctorLocalId; // <-- ADD
+    private RecyclerView patientRecyclerView; // <-- ADD
+    // private ProgressBar progressBar; // TODO: Add a ProgressBar to your XML
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_patient_list);
 
-        // --- Use the Toolbar for navigation ---
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
-        // --- Initialize DB and Executor ---
+        // --- Initialize DB, Executor, and API ---
         db = AppDatabase.getDatabase(getApplicationContext());
         executor = Executors.newSingleThreadExecutor();
+        apiService = RetrofitClient.getApiService();
+        // progressBar = findViewById(R.id.progressBar); // TODO: Find your progress bar
 
-        // --- Get the Doctor's ID from the intent ---
-        int doctorId = getIntent().getIntExtra("LOCAL_USER_ID", -1);
-        if (doctorId == -1) {
+        // --- Get the Doctor's LOCAL ID from the intent ---
+        doctorLocalId = getIntent().getIntExtra("LOCAL_USER_ID", -1);
+        if (doctorLocalId == -1) {
             Toast.makeText(this, "Error: Doctor ID not found", Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
 
         // --- Setup RecyclerView ---
-        RecyclerView patientRecyclerView = findViewById(R.id.patientRecyclerView);
+        patientRecyclerView = findViewById(R.id.patientRecyclerView);
         patientRecyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-        // --- Initialize adapter with an empty list ---
-        // We will update this list after the database query
-        adapter = new PatientListAdapter(this, patientList);
+        // Initialize adapter with an empty list
+        adapter = new PatientListAdapter(this, new ArrayList<>());
         patientRecyclerView.setAdapter(adapter);
 
-        // --- Load the real patient list from the database ---
-        loadPatientList(doctorId);
+        // --- Load the patient list from the SERVER ---
+        loadPatientsFromServer();
 
         // --- Setup Search ---
         TextInputEditText patientSearchInput = findViewById(R.id.patientSearchInput);
         patientSearchInput.addTextChangedListener(new TextWatcher() {
             @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-                // Not needed
-            }
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                // When text changes, filter the adapter
                 if (adapter != null) {
                     adapter.getFilter().filter(s.toString());
                 }
             }
+            @Override
+            public void afterTextChanged(Editable s) { }
+        });
+    }
+
+    private void loadPatientsFromServer() {
+        // showLoading(true);
+        String authToken = getAuthToken();
+        if (authToken == null) {
+            Toast.makeText(this, "Error: Not Logged In", Toast.LENGTH_SHORT).show();
+            // showLoading(false);
+            return;
+        }
+
+        apiService.getMyPatients(authToken).enqueue(new Callback<List<PatientInfoResponse>>() {
+            @Override
+            public void onResponse(Call<List<PatientInfoResponse>> call, Response<List<PatientInfoResponse>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    // --- SYNC API DATA TO LOCAL DB ---
+                    syncPatientsToDb(response.body());
+                } else {
+                    Toast.makeText(PatientListActivity.this, "Failed to load patients", Toast.LENGTH_SHORT).show();
+                    // showLoading(false);
+                }
+            }
 
             @Override
-            public void afterTextChanged(Editable s) {
-                // Not needed
+            public void onFailure(Call<List<PatientInfoResponse>> call, Throwable t) {
+                Toast.makeText(PatientListActivity.this, "Network Error. Loading from cache.", Toast.LENGTH_SHORT).show();
+                // If network fails, just load whatever is in the local DB
+                loadPatientListFromDb();
+                // showLoading(false);
             }
         });
     }
 
-    private void loadPatientList(int doctorId) {
+    private void syncPatientsToDb(List<PatientInfoResponse> patientListFromServer) {
         executor.execute(() -> {
-            // This method (getPatientsForDoctor) must be added to UserDao.java
-            List<UserEntity> patientsFromDb = db.userDao().getPatientsForDoctor(doctorId);
+            for (PatientInfoResponse patientInfo : patientListFromServer) {
+                // Find patient by email to avoid duplicates
+                UserEntity localPatient = db.userDao().findByEmail(patientInfo.getEmail());
+                if (localPatient == null) {
+                    localPatient = new UserEntity();
+                    // Set default values for new patient to avoid null crashes
+                    localPatient.hashedPassword = "";
+                    localPatient.age = "";
+                    localPatient.gender = "";
+                    localPatient.securityQuestion1 = "";
+                    localPatient.securityAnswer1 = "";
+                    localPatient.securityQuestion2 = "";
+                    localPatient.securityAnswer2 = "";
+                }
+
+                // Update local user with server data
+                localPatient.serverId = patientInfo.getId();
+                localPatient.email = patientInfo.getEmail();
+                localPatient.fullName = patientInfo.getFullName();
+                localPatient.role = "Patient"; // We know this
+                localPatient.isSynced = true;
+                localPatient.linkedDoctorId = doctorLocalId; // Link to this doctor
+
+                if (patientInfo.getAge() != null) {
+                    localPatient.age = String.valueOf(patientInfo.getAge());
+                }
+                if (patientInfo.getGender() != null) {
+                    localPatient.gender = patientInfo.getGender();
+                }
+
+                // Insert or Replace the user in the database
+                db.userDao().insert(localPatient);
+            }
+
+            // After sync is complete, load the fresh data from the DB
+            loadPatientListFromDb();
+        });
+    }
+
+    private void loadPatientListFromDb() {
+        executor.execute(() -> {
+            // Get all patients linked to this doctor from the local DB
+            List<UserEntity> patientsFromDb = db.userDao().getPatientsForDoctor(doctorLocalId);
 
             runOnUiThread(() -> {
-                patientList.clear();
-                patientList.addAll(patientsFromDb);
-                adapter.notifyDataSetChanged();
+                // Update the adapter with the fresh list
+                adapter.updateData(patientsFromDb);
+                // showLoading(false);
             });
         });
+    }
+
+    // private void showLoading(boolean isLoading) {
+    //     if (progressBar != null) {
+    //         progressBar.setVisibility(isLoading ? View.VISIBLE : View.GONE);
+    //     }
+    //     patientRecyclerView.setVisibility(isLoading ? View.GONE : View.VISIBLE);
+    // }
+
+    private String getAuthToken() {
+        SharedPreferences prefs = getSharedPreferences("EyeNovaPrefs", MODE_PRIVATE);
+        return prefs.getString("AUTH_TOKEN", null);
     }
 }
