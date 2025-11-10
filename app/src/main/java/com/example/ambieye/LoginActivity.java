@@ -3,42 +3,47 @@ package com.example.ambieye;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.ArrayAdapter;
-import android.widget.AutoCompleteTextView; // <-- FIX 1: Import AutoCompleteTextView
+import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.EditText;
-// import android.widget.Spinner; // <-- FIX 2: Remove old Spinner import
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.ambieye.db.AppDatabase;
+import com.example.ambieye.db.UserEntity;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+import com.example.ambieye.api.ApiService;
+import com.example.ambieye.api.RetrofitClient;
+import com.example.ambieye.api.model.LoginRequest;
+import com.example.ambieye.api.model.LoginResponse;
+import android.content.SharedPreferences;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
 public class LoginActivity extends AppCompatActivity {
 
-    // --- FIX 3: Change Spinner to AutoCompleteTextView ---
     private AutoCompleteTextView roleSpinner;
     private EditText emailInput, passwordInput;
     private Button loginBtn;
     private TextView forgotPassword, signupText;
+
+    private AppDatabase db;
+    private ExecutorService executor;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        // Add test users if the list is empty
-        if (SignUpActivity.users.isEmpty()) {
-            // Patient test user
-            SignUpActivity.User patientUser = new SignUpActivity.User("Patient User", "patient@test.com", "admin", "Patient");
-            SignUpActivity.users.add(patientUser);
+        // ADD THIS
+        db = AppDatabase.getDatabase(getApplicationContext());
+        executor = Executors.newSingleThreadExecutor();
 
-            // Doctor test user
-            SignUpActivity.User doctorUser = new SignUpActivity.User("Doctor User", "doctor@test.com", "admin", "Doctor");
-            doctorUser.doctorId = "12345";
-            SignUpActivity.users.add(doctorUser);
-        }
-
-        // --- FIX 4: Find the correct component types ---
-        // This line is now correct and will not crash
         roleSpinner = findViewById(R.id.roleSpinner);
         emailInput = findViewById(R.id.emailInput);
         passwordInput = findViewById(R.id.passwordInput);
@@ -46,9 +51,6 @@ public class LoginActivity extends AppCompatActivity {
         forgotPassword = findViewById(R.id.forgotPassword);
         signupText = findViewById(R.id.signupText);
 
-        // --- FIX 5: Set up the adapter for the AutoCompleteTextView ---
-        // (Note: Your XML already links the entries with android:entries="@array/user_roles")
-        // We just need to set an adapter for the dropdown appearance
         String[] userRoles = getResources().getStringArray(R.array.user_roles);
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 this,
@@ -57,15 +59,7 @@ public class LoginActivity extends AppCompatActivity {
         );
         roleSpinner.setAdapter(adapter);
 
-        // (Optional: Set the default selection)
         roleSpinner.setText(userRoles[0], false);
-
-        // --- FIX 6: Delete the old, incompatible Spinner setup lines ---
-        // ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(this,
-        //        R.array.user_roles, R.layout.spinner_item_layout);
-        // adapter.setDropDownViewResource(R.layout.spinner_dropdown_item_layout);
-        // roleSpinner.setAdapter(adapter);
-        // roleSpinner.setPopupBackgroundResource(R.drawable.bg_spinner_popup);
 
         loginBtn.setOnClickListener(v -> loginUser());
 
@@ -83,8 +77,6 @@ public class LoginActivity extends AppCompatActivity {
     private void loginUser() {
         String email = emailInput.getText().toString().trim();
         String password = passwordInput.getText().toString().trim();
-
-        // --- FIX 7: Get text from AutoCompleteTextView, not selected item ---
         String role = roleSpinner.getText().toString();
 
         if (email.isEmpty() || password.isEmpty()) {
@@ -92,24 +84,79 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        for (SignUpActivity.User user : SignUpActivity.users) {
-            if (user.email.equalsIgnoreCase(email) && user.password.equals(password) && user.role.equals(role)) {
-                if (role.equals("Patient")) {
-                    Intent intent = new Intent(LoginActivity.this, DashboardActivity.class);
-                    intent.putExtra("USER", user);
-                    startActivity(intent);
-                    finish();
-                    return;
-                } else if (role.equals("Doctor")) {
-                    Intent intent = new Intent(LoginActivity.this, DoctorDashboardActivity.class);
-                    intent.putExtra("USER", user);
-                    startActivity(intent);
-                    finish();
-                    return;
+        ApiService apiService = RetrofitClient.getApiService();
+        LoginRequest loginRequest = new LoginRequest(email, password);
+
+        apiService.loginUser(loginRequest).enqueue(new Callback<LoginResponse>() {
+            @Override
+            public void onResponse(Call<LoginResponse> call, Response<LoginResponse> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    // --- ONLINE LOGIN SUCCESS ---
+                    String token = response.body().getAccessToken();
+
+                    // --- THIS IS THE FIX ---
+                    // Run token saving on a background thread
+                    executor.execute(() -> {
+                        saveAuthToken(token);
+                    });
+                    // --- END OF FIX ---
+
+                    // For now, let's just log in offline to get the ID.
+                    loginOffline(email, password, role);
+
+                } else {
+                    // --- ONLINE LOGIN FAILED (e.g., wrong password) ---
+                    loginOffline(email, password, role);
                 }
             }
-        }
 
-        Toast.makeText(this, "Invalid credentials", Toast.LENGTH_SHORT).show();
+            @Override
+            public void onFailure(Call<LoginResponse> call, Throwable t) {
+                // --- NETWORK FAILED (e.g., no internet, server down) ---
+                Toast.makeText(LoginActivity.this, "Offline mode", Toast.LENGTH_SHORT).show();
+                loginOffline(email, password, role);
+            }
+        });
+    }
+
+    private void loginOffline(String email, String password, String role) {
+        executor.execute(() -> {
+            UserEntity user = db.userDao().findByEmail(email);
+
+            if (user != null && user.hashedPassword.equals(password) && user.role.equals(role)) {
+                // --- OFFLINE LOGIN SUCCESS ---
+                loginSuccess(role, user.id);
+            } else {
+                // --- LOGIN FAILED (both online and offline) ---
+                runOnUiThread(() ->
+                        Toast.makeText(LoginActivity.this, "Invalid credentials", Toast.LENGTH_SHORT).show()
+                );
+            }
+        });
+    }
+
+    private void loginSuccess(String role, int localUserId) {
+        // Helper method to navigate after any successful login
+        runOnUiThread(() -> {
+            if (role.equals("Patient")) {
+                Intent intent = new Intent(LoginActivity.this, DashboardActivity.class);
+                intent.putExtra("LOCAL_USER_ID", localUserId);
+                startActivity(intent);
+                finish();
+            } else if (role.equals("Doctor")) {
+                Intent intent = new Intent(LoginActivity.this, DoctorDashboardActivity.class);
+                intent.putExtra("LOCAL_USER_ID", localUserId);
+                startActivity(intent);
+                finish();
+            }
+        });
+    }
+
+    private void saveAuthToken(String token) {
+        // --- Store the auth token ---
+        SharedPreferences prefs = getSharedPreferences("EyeNovaPrefs", MODE_PRIVATE);
+        SharedPreferences.Editor editor = prefs.edit();
+        editor.putString("AUTH_TOKEN", "Bearer " + token); // Add "Bearer " prefix
+        editor.apply();
     }
 }

@@ -10,14 +10,19 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+// 1. Import the new UserEntity
+import com.example.ambieye.db.UserEntity;
+
 import java.util.List;
 
+// 2. Change the class to use UserEntity
 public class RecentPatientAdapter extends RecyclerView.Adapter<RecentPatientAdapter.PatientViewHolder> {
 
-    private List<SignUpActivity.User> patientList;
+    private List<UserEntity> patientList;
     private Context context;
 
-    public RecentPatientAdapter(Context context, List<SignUpActivity.User> patientList, String email) {
+    // 3. Change the constructor to accept List<UserEntity>
+    public RecentPatientAdapter(Context context, List<UserEntity> patientList, String email) {
         this.context = context;
         this.patientList = patientList;
     }
@@ -31,12 +36,16 @@ public class RecentPatientAdapter extends RecyclerView.Adapter<RecentPatientAdap
 
     @Override
     public void onBindViewHolder(@NonNull PatientViewHolder holder, int position) {
-        SignUpActivity.User patient = patientList.get(position);
-        holder.patientName.setText(patient.name);
+        // 4. Get the patient as a UserEntity
+        UserEntity patient = patientList.get(position);
+
+        // 5. Use the fields from UserEntity
+        holder.patientName.setText(patient.fullName); // Use .fullName
 
         holder.itemView.setOnClickListener(v -> {
+            // 6. Pass the local database ID, not the whole object
             Intent intent = new Intent(context, PatientDetailsActivity.class);
-            intent.putExtra("USER", patient);
+            intent.putExtra("LOCAL_PATIENT_ID", patient.id);
             context.startActivity(intent);
         });
     }

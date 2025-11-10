@@ -6,24 +6,21 @@ import android.util.Patterns;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.Spinner;
+// import android.widget.Spinner; // Remove this
+import android.widget.AutoCompleteTextView; // Import this
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.List;
 
 public class SignUpActivity extends AppCompatActivity {
 
-    public static List<User> users = new ArrayList<>();
-
     private EditText nameInput, emailInput, passwordInput;
-    private Button nextBtn, backBtn;
+    private Button nextBtn; // Removed backBtn
     private TextView loginText;
-    private Spinner roleSpinner;
+    private AutoCompleteTextView roleSpinner; // Changed from Spinner
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,26 +31,53 @@ public class SignUpActivity extends AppCompatActivity {
         emailInput = findViewById(R.id.emailInput);
         passwordInput = findViewById(R.id.passwordInput);
         loginText = findViewById(R.id.loginText);
-        roleSpinner = findViewById(R.id.roleSpinner);
+        roleSpinner = findViewById(R.id.roleSpinner); // This is now an AutoCompleteTextView
         nextBtn = findViewById(R.id.nextBtn);
-        backBtn = findViewById(R.id.backBtn);
+        // backBtn = findViewById(R.id.backBtn); // This ID doesn't exist in your XML
 
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(this,
-                R.array.user_roles, R.layout.spinner_item_layout);
-        adapter.setDropDownViewResource(R.layout.spinner_dropdown_item_layout);
+        // --- FIX for Spinner Cast Error ---
+        // Use an adapter for AutoCompleteTextView
+        String[] userRoles = getResources().getStringArray(R.array.user_roles);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_dropdown_item_1line,
+                userRoles
+        );
         roleSpinner.setAdapter(adapter);
-        roleSpinner.setPopupBackgroundResource(R.drawable.bg_spinner_popup);
+        // --- END OF FIX ---
 
         nextBtn.setOnClickListener(v -> {
-            if (validateInput()) {
-                Intent intent = new Intent(SignUpActivity.this, PersonalDetailsActivity.class);
-                User user = new User(nameInput.getText().toString(), emailInput.getText().toString(), passwordInput.getText().toString(), roleSpinner.getSelectedItem().toString());
-                intent.putExtra("USER", user);
-                startActivity(intent);
+            String name = nameInput.getText().toString().trim();
+            String email = emailInput.getText().toString().trim();
+            String password = passwordInput.getText().toString().trim();
+            String role = roleSpinner.getText().toString(); // Get text from AutoCompleteTextView
+
+            if (name.isEmpty() || email.isEmpty() || password.isEmpty()) {
+                Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
+                return;
             }
+            if (role.isEmpty()) {
+                Toast.makeText(this, "Please select a role", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                Toast.makeText(this, "Please enter a valid email address", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            // Pass the raw data to PersonalDetailsActivity
+            Intent intent = new Intent(SignUpActivity.this, PersonalDetailsActivity.class);
+            intent.putExtra("USER_NAME", name);
+            intent.putExtra("USER_EMAIL", email);
+            intent.putExtra("USER_PASSWORD", password);
+            intent.putExtra("USER_ROLE", role);
+            startActivity(intent);
         });
 
-        backBtn.setOnClickListener(v -> finish());
+        // Your XML does not have 'backBtn', so this listener is removed.
+        // If you have a back button in a toolbar, you should set its listener.
+        // backBtn.setOnClickListener(v -> finish());
 
         loginText.setOnClickListener(v -> {
             Intent intent = new Intent(SignUpActivity.this, LoginActivity.class);
@@ -62,31 +86,7 @@ public class SignUpActivity extends AppCompatActivity {
         });
     }
 
-    private boolean validateInput() {
-        String name = nameInput.getText().toString().trim();
-        String email = emailInput.getText().toString().trim();
-        String password = passwordInput.getText().toString().trim();
-
-        if (name.isEmpty() || email.isEmpty() || password.isEmpty()) {
-            Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
-            return false;
-        }
-
-        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            Toast.makeText(this, "Please enter a valid email address", Toast.LENGTH_SHORT).show();
-            return false;
-        }
-
-        for (User user : users) {
-            if (user.email.equalsIgnoreCase(email)) {
-                Toast.makeText(this, "User with this email already exists", Toast.LENGTH_SHORT).show();
-                return false;
-            }
-        }
-
-        return true;
-    }
-
+    // This static class is still here for other broken files.
     public static class User implements Serializable {
         String name, email, password, role, doctorId;
         String age, dob, gender, fatherName, motherName, address;

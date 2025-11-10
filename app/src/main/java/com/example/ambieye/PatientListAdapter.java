@@ -12,16 +12,21 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+// 1. Import the new UserEntity
+import com.example.ambieye.db.UserEntity;
+
 import java.util.ArrayList;
 import java.util.List;
 
+// 2. Change the class to use UserEntity
 public class PatientListAdapter extends RecyclerView.Adapter<PatientListAdapter.PatientViewHolder> implements Filterable {
 
-    private List<SignUpActivity.User> patientList;
-    private List<SignUpActivity.User> patientListFull;
+    private List<UserEntity> patientList;
+    private List<UserEntity> patientListFull;
     private Context context;
 
-    public PatientListAdapter(Context context, List<SignUpActivity.User> patientList) {
+    // 3. Change the constructor to accept List<UserEntity>
+    public PatientListAdapter(Context context, List<UserEntity> patientList) {
         this.context = context;
         this.patientList = patientList;
         this.patientListFull = new ArrayList<>(patientList);
@@ -36,13 +41,17 @@ public class PatientListAdapter extends RecyclerView.Adapter<PatientListAdapter.
 
     @Override
     public void onBindViewHolder(@NonNull PatientViewHolder holder, int position) {
-        SignUpActivity.User patient = patientList.get(position);
-        holder.patientName.setText(patient.name);
+        // 4. Get the patient as a UserEntity
+        UserEntity patient = patientList.get(position);
+
+        // 5. Use the fields from UserEntity
+        holder.patientName.setText(patient.fullName); // Use .fullName
         holder.patientEmail.setText(patient.email);
 
         holder.itemView.setOnClickListener(v -> {
+            // 6. Pass the local database ID
             Intent intent = new Intent(context, PatientDetailsActivity.class);
-            intent.putExtra("USER", patient);
+            intent.putExtra("LOCAL_PATIENT_ID", patient.id);
             context.startActivity(intent);
         });
     }
@@ -60,13 +69,15 @@ public class PatientListAdapter extends RecyclerView.Adapter<PatientListAdapter.
     private Filter patientFilter = new Filter() {
         @Override
         protected FilterResults performFiltering(CharSequence constraint) {
-            List<SignUpActivity.User> filteredList = new ArrayList<>();
+            // 7. Filter based on UserEntity
+            List<UserEntity> filteredList = new ArrayList<>();
             if (constraint == null || constraint.length() == 0) {
                 filteredList.addAll(patientListFull);
             } else {
                 String filterPattern = constraint.toString().toLowerCase().trim();
-                for (SignUpActivity.User item : patientListFull) {
-                    if (item.name.toLowerCase().contains(filterPattern)) {
+                for (UserEntity item : patientListFull) {
+                    // 8. Use .fullName for filtering
+                    if (item.fullName.toLowerCase().contains(filterPattern)) {
                         filteredList.add(item);
                     }
                 }
@@ -79,7 +90,8 @@ public class PatientListAdapter extends RecyclerView.Adapter<PatientListAdapter.
         @Override
         protected void publishResults(CharSequence constraint, FilterResults results) {
             patientList.clear();
-            patientList.addAll((List) results.values);
+            // 9. Cast to the correct list type
+            patientList.addAll((List<UserEntity>) results.values);
             notifyDataSetChanged();
         }
     };

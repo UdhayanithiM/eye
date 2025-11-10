@@ -1,99 +1,101 @@
 package com.example.ambieye;
 
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.LayoutInflater;
 import android.view.MenuItem;
-import android.view.View;
-import android.widget.Button;
-import android.widget.EditText;
-// We no longer need this, as the LinearLayout was removed from the new XML
-// import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
-// Import the new FloatingActionButton
+
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
+// --- ADD DATABASE IMPORTS ---
+import com.example.ambieye.db.AppDatabase;
+import com.example.ambieye.db.UserEntity;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 public class PatientDetailsActivity extends AppCompatActivity {
+
+    // --- ADD DB AND EXECUTOR ---
+    private AppDatabase db;
+    private ExecutorService executor;
+
+    // --- Class-level variables for UI and ID ---
+    private TextView patientNameValue;
+    private TextView patientEmailValue;
+    private FloatingActionButton editProfileFab;
+    private int localPatientId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_patient_details);
 
+        // --- 1. GET THE LOCAL PATIENT ID ---
+        localPatientId = getIntent().getIntExtra("LOCAL_PATIENT_ID", -1);
+        if (localPatientId == -1) {
+            Toast.makeText(this, "Error: Patient ID not found.", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+
+        // --- 2. INITIALIZE DB AND EXECUTOR ---
+        db = AppDatabase.getDatabase(getApplicationContext());
+        executor = Executors.newSingleThreadExecutor();
+
+        // --- 3. SETUP TOOLBAR ---
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setDisplayShowTitleEnabled(false); // Title is handled by the collapsing layout
+            getSupportActionBar().setDisplayShowTitleEnabled(false);
         }
 
-        TextView patientNameValue = findViewById(R.id.patientNameValue);
-        TextView patientEmailValue = findViewById(R.id.patientEmailValue);
+        // --- 4. FIND UI COMPONENTS ---
+        patientNameValue = findViewById(R.id.patientNameValue);
+        patientEmailValue = findViewById(R.id.patientEmailValue);
+        editProfileFab = findViewById(R.id.editProfileFab);
 
-        // --- FIX 1 ---
-        // Find the FloatingActionButton with the new ID
-        FloatingActionButton editProfileFab = findViewById(R.id.editProfileFab);
+        // --- 5. REMOVE OLD, BROKEN CODE ---
+        // SignUpActivity.User user = (SignUpActivity.User) getIntent().getSerializableExtra("USER");
+        // if (user != null) { ... }
+        // editProfileFab.setOnClickListener(v -> { ... });
+        // The addDoctorButton logic is also removed as it was commented out.
 
-        // --- FIX 2 ---
-        // The "addDoctorButton" LinearLayout no longer exists in this XML,
-        // so we must remove all references to it.
-        // LinearLayout addDoctorButton = findViewById(R.id.addDoctorButton); // <-- DELETE THIS LINE
-
-        SignUpActivity.User user = (SignUpActivity.User) getIntent().getSerializableExtra("USER");
-
-        if (user != null) {
-            patientNameValue.setText(user.name);
-            patientEmailValue.setText(user.email);
-        }
-
-        // --- FIX 3 ---
-        // Attach the click listener to the new FloatingActionButton
-        editProfileFab.setOnClickListener(v -> {
-            Intent intent = new Intent(PatientDetailsActivity.this, EditProfileActivity.class);
-            intent.putExtra("USER", user);
-            startActivity(intent);
-        });
-
-        // --- FIX 4 ---
-        // This line must be deleted because addDoctorButton was removed.
-        // addDoctorButton.setOnClickListener(v -> showAddDoctorDialog()); // <-- DELETE THIS LINE
+        // --- 6. LOAD PATIENT DATA FROM DB ---
+        loadPatientData();
     }
 
-    // --- FIX 5 ---
-    // This entire method is now "dead code" because nothing calls it anymore.
-    // You can safely delete it, as the "Add Doctor" button is not in your new layout.
-    /*
-    private void showAddDoctorDialog() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        LayoutInflater inflater = getLayoutInflater();
-        View dialogView = inflater.inflate(R.layout.dialog_add_doctor, null);
-        builder.setView(dialogView);
+    private void loadPatientData() {
+        executor.execute(() -> {
+            // 1. Fetch patient from DB on background thread
+            UserEntity patient = db.userDao().findById(localPatientId);
 
-        final EditText etDoctorId = dialogView.findViewById(R.id.etDoctorId);
-        Button btnCancel = dialogView.findViewById(R.id.btnCancel);
-        Button btnSubmit = dialogView.findViewById(R.id.btnSubmit);
+            // 2. Update UI on the main thread
+            runOnUiThread(() -> {
+                if (patient != null) {
+                    patientNameValue.setText(patient.fullName);
+                    patientEmailValue.setText(patient.email);
 
-        final AlertDialog dialog = builder.create();
+                    // 3. Set the FAB click listener HERE
+                    // Now it passes the correct ID to the edit activity
+                    editProfileFab.setOnClickListener(v -> {
+                        Intent intent = new Intent(PatientDetailsActivity.this, EditProfileActivity.class);
+                        // Pass the ID, not the old "USER" object
+                        intent.putExtra("LOCAL_USER_ID", localPatientId);
+                        startActivity(intent);
+                    });
 
-        btnSubmit.setOnClickListener(v -> {
-            String doctorId = etDoctorId.getText().toString();
-            if (!doctorId.isEmpty()) {
-                // TODO: Implement doctor ID verification logic
-                Toast.makeText(this, "Doctor ID Submitted: " + doctorId, Toast.LENGTH_SHORT).show();
-                dialog.dismiss();
-            }
+                } else {
+                    Toast.makeText(this, "Failed to load patient data.", Toast.LENGTH_SHORT).show();
+                    finish();
+                }
+            });
         });
-
-        btnCancel.setOnClickListener(v -> dialog.dismiss());
-
-        dialog.show();
     }
-    */
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
