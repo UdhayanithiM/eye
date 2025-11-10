@@ -1,53 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="24dp"
-    android:background="@android:color/white">
+    android:padding="@dimen/spacing_xlarge"
+    android:background="@color/app_surface">
 
     <TextView
+        style="@style/Text.Headline"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Add Your Doctor"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="16dp"/>
+        android:text="@string/dialog_add_doctor_title"
+        android:layout_marginBottom="@dimen/spacing_small" />
 
     <TextView
+        style="@style/Text.Body"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Enter the ID provided by your doctor to connect with them on AmbiEye."
-        android:layout_marginBottom="24dp"/>
+        android:text="@string/dialog_add_doctor_instruction"
+        android:layout_marginBottom="@dimen/spacing_large" />
 
-    <EditText
-        android:id="@+id/etDoctorId"
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/doctorIdLayout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Enter Doctor ID"/>
+        android:hint="@string/dialog_add_doctor_hint">
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etDoctorId"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text" />
+    </com.google.android.material.textfield.TextInputLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:layout_marginTop="24dp">
+        android:layout_marginTop="@dimen/spacing_large">
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCancel"
+            style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="55dp"
             android:layout_weight="1"
-            android:text="Cancel"
-            android:backgroundTint="#E0E0E0"
-            android:textColor="#000000"/>
+            android:text="@string/dialog_cancel"
+            android:layout_marginEnd="@dimen/spacing_small"/>
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSubmit"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="55dp"
             android:layout_weight="1"
-            android:text="Submit"
-            android:layout_marginStart="16dp"/>
+            android:text="@string/submit"
+            android:layout_marginStart="@dimen/spacing_small"/>
 
     </LinearLayout>
 

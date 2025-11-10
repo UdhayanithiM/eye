@@ -42,13 +42,13 @@ public class MatchObjectActivity extends AppCompatActivity implements View.OnCli
         choice2 = findViewById(R.id.choice2);
         choice3 = findViewById(R.id.choice3);
         choice4 = findViewById(R.id.choice4);
-        backButton = findViewById(R.id.backButton);
+
 
         choice1.setOnClickListener(this);
         choice2.setOnClickListener(this);
         choice3.setOnClickListener(this);
         choice4.setOnClickListener(this);
-        backButton.setOnClickListener(v -> finish());
+
 
         initializeGameData();
         startNewRound();

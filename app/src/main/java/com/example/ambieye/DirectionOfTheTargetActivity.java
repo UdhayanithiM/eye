@@ -36,7 +36,7 @@ public class DirectionOfTheTargetActivity extends AppCompatActivity implements V
 
         scoreTextView = findViewById(R.id.scoreTextView);
         timerTextView = findViewById(R.id.timerTextView);
-        backButton = findViewById(R.id.backButton);
+
         ball = findViewById(R.id.ball);
         animationCanvas = findViewById(R.id.animationCanvas);
         upButton = findViewById(R.id.upButton);
@@ -48,7 +48,7 @@ public class DirectionOfTheTargetActivity extends AppCompatActivity implements V
         downButton.setOnClickListener(this);
         leftButton.setOnClickListener(this);
         rightButton.setOnClickListener(this);
-        backButton.setOnClickListener(v -> finish());
+
 
         startNewRound();
         startTimer();

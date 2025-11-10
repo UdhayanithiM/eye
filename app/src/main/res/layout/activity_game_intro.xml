@@ -1,123 +1,132 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8F8F8"
+    android:background="@color/app_background"
     tools:context=".GameIntroActivity">
 
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/toolbar"
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/dark_purple"
-        android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
-        app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
+        android:layout_height="wrap_content">
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:title="@string/game_intro_title"
+            style="@style/Widget.Material3.Toolbar.Primary"
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:navigationIconTint="@color/brand_on_primary" />
+    </com.google.android.material.appbar.AppBarLayout>
 
-    <!-- Main Content -->
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/toolbar"
-        android:gravity="center_horizontal"
-        android:orientation="vertical"
-        android:padding="24dp">
+        android:layout_height="match_parent"
+        android:padding="@dimen/spacing_large"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <!-- Game Title -->
-        <TextView
-            android:id="@+id/gameTitle"
-            android:layout_width="wrap_content"
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/gameIntroCard"
+            style="@style/Widget.Ambieye.DashboardCard"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="24dp"
-            android:text="Game Title"
-            android:textColor="@color/dark_purple"
-            android:textSize="28sp"
-            android:textStyle="bold" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toTopOf="@+id/startGameBtn"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintVertical_chainStyle="packed"
+            android:layout_margin="0dp">
 
-        <!-- Game Description -->
-        <TextView
-            android:id="@+id/gameDesc"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="40dp"
-            android:gravity="center"
-            android:text="Game description goes here. Explain the rules and objectives of the game."
-            android:textColor="@color/gray"
-            android:textSize="16sp" />
-
-        <!-- Game Info (Points & Time) -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="60dp"
-            android:gravity="center"
-            android:orientation="horizontal">
-
-            <!-- Points -->
             <LinearLayout
-                android:id="@+id/pointsLayout"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:gravity="center_horizontal"
+                android:padding="@dimen/spacing_xlarge">
 
                 <TextView
+                    android:id="@+id/gameTitle"
+                    style="@style/Text.Headline"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Points"
-                    android:textColor="@color/dark_purple"
-                    android:textSize="18sp" />
+                    android:textColor="@color/brand_primary"
+                    android:textSize="28sp"
+                    tools:text="Game Title" />
 
                 <TextView
-                    android:id="@+id/gamePoints"
-                    android:layout_width="wrap_content"
+                    android:id="@+id/gameDesc"
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="10"
-                    android:textColor="@color/dark_purple"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
+                    android:gravity="center"
+                    android:textSize="@dimen/text_size_subtitle"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    tools:text="Game description goes here. Explain the rules and objectives of the game." />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="@dimen/spacing_xlarge">
+
+                    <LinearLayout
+                        android:id="@+id/pointsLayout"
+                        style="@style/Widget.Ambieye.DashboardCard.Content"
+                        android:layout_weight="1"
+                        android:padding="@dimen/spacing_small">
+                        <TextView
+                            style="@style/Text.Subtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/game_intro_points"
+                            android:textColor="@color/text_secondary" />
+                        <TextView
+                            android:id="@+id/gamePoints"
+                            style="@style/Text.Headline"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            tools:text="10" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/timeLayout"
+                        style="@style/Widget.Ambieye.DashboardCard.Content"
+                        android:layout_weight="1"
+                        android:padding="@dimen/spacing_small">
+                        <TextView
+                            style="@style/Text.Subtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/game_intro_time"
+                            android:textColor="@color/text_secondary" />
+                        <TextView
+                            android:id="@+id/gameTime"
+                            style="@style/Text.Headline"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            tools:text="30s" />
+                    </LinearLayout>
+                </LinearLayout>
+
             </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-            <!-- Time -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Time"
-                    android:textColor="@color/dark_purple"
-                    android:textSize="18sp" />
-
-                <TextView
-                    android:id="@+id/gameTime"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="30s"
-                    android:textColor="@color/dark_purple"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-        </LinearLayout>
-
-        <!-- Start Button -->
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/startGameBtn"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="60dp"
-            android:backgroundTint="@color/dark_purple"
-            android:text="Start Game"
-            android:textColor="@color/white"
-            android:textSize="18sp" />
+            android:text="@string/game_intro_start"
+            android:textSize="18sp"
+            app:cornerRadius="@dimen/corner_radius_medium"
+            android:layout_marginTop="@dimen/spacing_xlarge"
+            app:layout_constraintTop_toBottomOf="@+id/gameIntroCard"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
 
-    </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
-</RelativeLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

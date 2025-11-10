@@ -15,7 +15,6 @@
         android:theme="@style/Theme.Ambieye"
         tools:targetApi="31">
 
-        <!-- Splash screen (first to open) -->
         <activity
             android:name=".SplashActivity"
             android:exported="true">
@@ -25,25 +24,21 @@
             </intent-filter>
         </activity>
 
-        <!-- Main screen -->
         <activity
             android:name=".MainActivity"
             android:exported="false" />
 
-        <!-- Login screen -->
         <activity android:name=".LoginActivity"
             android:exported="false" />
 
-        <!-- Sign Up screen -->
-        <activity android:name=".SignUpActivity" 
+        <activity android:name=".SignUpActivity"
             android:exported="false" />
 
-        <!-- Forgot Password screen -->
-        <activity android:name=".ForgotPasswordActivity" 
+        <activity android:name=".ForgotPasswordActivity"
             android:exported="false" />
-            
+
         <activity android:name=".DashboardActivity" android:exported="true"/>
-        
+
         <activity android:name=".GamesDashboardActivity" android:theme="@style/Theme.Ambieye.WithToolbar" android:exported="false"/>
 
         <activity android:name=".GameIntroActivity" android:theme="@style/Theme.Ambieye.WithToolbar" android:exported="false" />
@@ -70,6 +65,11 @@
         <activity android:name=".EditProfileActivity" android:exported="false" />
         <activity android:name=".ReminderActivity" android:exported="false" />
         <activity android:name=".ReviewDatesActivity" android:exported="false" />
+        <activity android:name=".DoctorSettingsActivity" android:exported="false" />
+
+        <activity android:name=".HistoryActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Ambieye.WithToolbar" />
 
     </application>
 

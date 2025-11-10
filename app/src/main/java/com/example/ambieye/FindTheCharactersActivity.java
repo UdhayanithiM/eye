@@ -40,9 +40,8 @@ public class FindTheCharactersActivity extends AppCompatActivity {
         timerTextView = findViewById(R.id.timerTextView);
         instructionTextView = findViewById(R.id.instructionTextView);
         charactersGrid = findViewById(R.id.charactersGrid);
-        backButton = findViewById(R.id.backButton);
 
-        backButton.setOnClickListener(v -> finish());
+
 
         startNewRound();
         startTimer();

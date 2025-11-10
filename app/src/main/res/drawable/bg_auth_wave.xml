@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item android:drawable="@color/brand_primary" />
+
+    <item>
+        <shape android:shape="rectangle">
+            <path
+                android:fillColor="@color/app_background"
+                android:pathData="M0,200 C300,300 400,100 1000,250 V1000 H0 Z" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,90 +1,108 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F0F0F0"
-    android:padding="16dp"
+    android:background="@color/app_background"
     tools:context=".CountAndChooseActivity">
 
-    <!-- Header -->
-    <RelativeLayout
-        android:id="@+id/headerLayout"
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_alignParentTop="true">
+        android:background="@color/brand_primary"> <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:title="@string/game_count_and_choose"
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:navigationIconTint="@color/brand_on_primary"
+        app:titleTextColor="@color/brand_on_primary" /> </com.google.android.material.appbar.AppBarLayout>
 
-        <ImageView
-            android:id="@+id/backButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:src="@drawable/ic_arrow_back"
-            android:padding="8dp"
-            android:layout_alignParentStart="true"
-            android:layout_centerVertical="true"
-            android:clickable="true"
-            android:focusable="true"
-            app:tint="@color/dark_purple" />
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <TextView
-            android:id="@+id/scoreTextView"
-            android:layout_width="wrap_content"
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_centerInParent="true"
-            android:text="Score: 0"
-            android:textSize="18sp"
-            android:textStyle="bold"/>
+            android:padding="@dimen/spacing_large">
 
-        <TextView
-            android:id="@+id/timerTextView"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignParentEnd="true"
-            android:layout_centerVertical="true"
-            android:text="Time: 30s"
-            android:textSize="18sp"
-            android:textColor="#FF0000"
-            android:textStyle="bold"/>
-    </RelativeLayout>
+            <TextView
+                android:id="@+id/scoreTextView"
+                style="@style/Text.Headline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                tools:text="Score: 0" />
 
-    <!-- Instruction Text -->
-    <TextView
-        android:id="@+id/instructionTextView"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="How many balls are there?"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        android:gravity="center"
-        android:layout_below="@id/headerLayout"
-        android:layout_marginTop="24dp"
-        android:layout_marginBottom="24dp"/>
+            <TextView
+                android:id="@+id/timerTextView"
+                style="@style/Text.Headline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/state_error"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                tools:text="Time: 30s" />
 
-    <!-- Grid for Objects -->
-    <GridLayout
-        android:id="@+id/objectsGrid"
-        android:layout_width="match_parent"
-        android:layout_height="200dp"
-        android:layout_below="@id/instructionTextView"
-        android:columnCount="5"
-        android:rowCount="4">
-        <!-- Objects will be added here dynamically -->
-    </GridLayout>
+            <TextView
+                android:id="@+id/instructionTextView"
+                style="@style/Text.Subtitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="@string/game_count_instruction"
+                android:layout_marginTop="@dimen/spacing_xlarge"
+                app:layout_constraintTop_toBottomOf="@id/scoreTextView"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!-- Number Choices -->
-    <LinearLayout
-        android:id="@+id/choicesLayout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_below="@id/objectsGrid"
-        android:layout_marginTop="32dp"
-        android:gravity="center">
-        <Button android:id="@+id/choice1" style="@style/Widget.AppCompat.Button.Borderless" android:layout_width="80dp" android:layout_height="80dp" android:textSize="36sp"/>
-        <Button android:id="@+id/choice2" style="@style/Widget.AppCompat.Button.Borderless" android:layout_width="80dp" android:layout_height="80dp" android:textSize="36sp"/>
-        <Button android:id="@+id/choice3" style="@style/Widget.AppCompat.Button.Borderless" android:layout_width="80dp" android:layout_height="80dp" android:textSize="36sp"/>
-        <Button android:id="@+id/choice4" style="@style/Widget.AppCompat.Button.Borderless" android:layout_width="80dp" android:layout_height="80dp" android:textSize="36sp"/>
-    </LinearLayout>
+            <GridLayout
+                android:id="@+id/objectsGrid"
+                android:layout_width="0dp"
+                android:layout_height="200dp"
+                android:columnCount="5"
+                android:rowCount="4"
+                android:layout_marginTop="@dimen/spacing_large"
+                app:layout_constraintTop_toBottomOf="@id/instructionTextView"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintWidth_percent="0.9" />
 
-</RelativeLayout>
+            <LinearLayout
+                android:id="@+id/choicesLayout"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="@dimen/spacing_xlarge"
+                android:gravity="center"
+                app:layout_constraintTop_toBottomOf="@id/objectsGrid"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/choice1"
+                    style="@style/Widget.Ambieye.GameChoiceButton"
+                    tools:text="1" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/choice2"
+                    style="@style/Widget.Ambieye.GameChoiceButton"
+                    tools:text="2" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/choice3"
+                    style="@style/Widget.Ambieye.GameChoiceButton"
+                    tools:text="3" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/choice4"
+                    style="@style/Widget.Ambieye.GameChoiceButton"
+                    tools:text="4" />
+            </LinearLayout>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.core.widget.NestedScrollView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

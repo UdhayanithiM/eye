@@ -4,19 +4,34 @@ import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
-import android.widget.*;
+import android.view.ViewGroup; // Import this
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView; // Import this
+import android.widget.Toast;
+
+import androidx.annotation.NonNull; // Import this
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar; // Import this
+import androidx.recyclerview.widget.LinearLayoutManager; // Import this
+import androidx.recyclerview.widget.RecyclerView; // Import this
+
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
 import java.util.ArrayList;
 import java.util.Calendar;
 
 public class ReminderActivity extends AppCompatActivity {
 
-    private ListView remindersListView;
+    // --- FIX 1: Change ListView to RecyclerView ---
+    private RecyclerView remindersRecyclerView;
     private FloatingActionButton fabAddReminder;
-    private ArrayAdapter<String> adapter;
+
+    // --- FIX 2: Change ArrayAdapter to our new custom ReminderAdapter ---
+    private ReminderAdapter adapter;
     private ArrayList<String> remindersList;
 
     @Override
@@ -24,14 +39,38 @@ public class ReminderActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_reminder);
 
-        remindersListView = findViewById(R.id.remindersListView);
+        // --- FIX 3: Set up the new MaterialToolbar ---
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            getSupportActionBar().setTitle(R.string.reminder_title); // Use string resource
+        }
+
+        // --- FIX 4: Find the new RecyclerView ID ---
+        remindersRecyclerView = findViewById(R.id.remindersRecyclerView);
         fabAddReminder = findViewById(R.id.fabAddReminder);
 
         remindersList = new ArrayList<>();
-        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, remindersList);
-        remindersListView.setAdapter(adapter);
+
+        // --- FIX 5: Set up the RecyclerView with a LayoutManager and our new Adapter ---
+        remindersRecyclerView.setLayoutManager(new LinearLayoutManager(this));
+        adapter = new ReminderAdapter(remindersList);
+        remindersRecyclerView.setAdapter(adapter);
+        // --------------------------------------------------------------------------
 
         fabAddReminder.setOnClickListener(v -> showAddReminderDialog());
+    }
+
+    // This method is perfectly fine, but we must override onOptionsItemSelected
+    // to handle the toolbar's back button
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            finish(); // Go back when the toolbar arrow is pressed
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     private void showAddReminderDialog() {
@@ -66,6 +105,7 @@ public class ReminderActivity extends AppCompatActivity {
             } else {
                 String reminder = "🕒 " + title + "\n📅 " + date + " | ⏰ " + time;
                 remindersList.add(reminder);
+                // This logic still works perfectly with the new adapter
                 adapter.notifyDataSetChanged();
                 dialog.dismiss();
             }
@@ -97,5 +137,49 @@ public class ReminderActivity extends AppCompatActivity {
                         tvTime.setText(String.format("%02d:%02d", selectedHour, selectedMinute)),
                 hour, minute, true);
         timePickerDialog.show();
+    }
+
+    // --- FIX 6: Add a custom RecyclerView.Adapter ---
+    // This simple adapter will display the strings from your remindersList
+    // using the same simple_list_item_1 layout as the old ArrayAdapter.
+
+    private static class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ReminderViewHolder> {
+
+        private final ArrayList<String> reminderList;
+
+        ReminderAdapter(ArrayList<String> reminderList) {
+            this.reminderList = reminderList;
+        }
+
+        @NonNull
+        @Override
+        public ReminderViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            // Inflate the same simple list item layout the old adapter was using
+            View view = LayoutInflater.from(parent.getContext())
+                    .inflate(android.R.layout.simple_list_item_1, parent, false);
+            return new ReminderViewHolder(view);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull ReminderViewHolder holder, int position) {
+            String reminderText = reminderList.get(position);
+            holder.textView.setText(reminderText);
+        }
+
+        @Override
+        public int getItemCount() {
+            return reminderList.size();
+        }
+
+        // A ViewHolder to hold the simple_list_item_1's TextView
+        static class ReminderViewHolder extends RecyclerView.ViewHolder {
+            final TextView textView;
+
+            ReminderViewHolder(View itemView) {
+                super(itemView);
+                // The ID for the TextView in simple_list_item_1 is text1
+                textView = itemView.findViewById(android.R.id.text1);
+            }
+        }
     }
 }

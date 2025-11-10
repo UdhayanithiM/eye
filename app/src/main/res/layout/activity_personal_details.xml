@@ -1,188 +1,235 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_login_gradient"
+    android:fillViewport="true"
+    android:background="@color/app_background"
     tools:context=".PersonalDetailsActivity">
 
-    <ScrollView
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_auth_wave">
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <TextView
+            android:id="@+id/createAccountTitle"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="24dp">
+            android:text="@string/personal_details_title"
+            android:textColor="@color/brand_on_primary"
+            android:textSize="@dimen/text_size_headline"
+            android:textStyle="bold"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="64dp" />
 
-            <TextView
-                android:id="@+id/createAccountTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Create Account"
-                android:textColor="@android:color/white"
-                android:textSize="28sp"
-                android:textStyle="bold"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="40dp"/>
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/detailsCard"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:layout_constraintTop_toBottomOf="@+id/createAccountTitle"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:layout_marginTop="32dp"
+            android:layout_marginBottom="@dimen/spacing_xlarge"
+            android:layout_marginHorizontal="@dimen/spacing_xlarge"
+            app:cardCornerRadius="@dimen/corner_radius_large"
+            app:cardElevation="8dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:layout_marginTop="20dp"
-                android:background="@drawable/bg_login_card"
-                android:padding="24dp">
+                android:padding="@dimen/spacing_xlarge">
 
                 <TextView
                     android:id="@+id/personalDetailsTitle"
+                    style="@style/Text.Headline"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Personal Details"
-                    android:textColor="@android:color/white"
-                    android:textSize="18sp"
-                    android:layout_marginBottom="16dp"/>
+                    android:text="@string/personal_details_subtitle"
+                    android:layout_marginBottom="@dimen/spacing_medium"/>
 
-                <EditText
-                    android:id="@+id/ageInput"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/ageLayout"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:hint="Age"
-                    android:inputType="number"
-                    android:background="@drawable/bg_login_input"
-                    android:paddingStart="12dp"
-                    android:textColor="#FFFFFF"
-                    android:textColorHint="#FFFFFF"
-                    android:layout_marginBottom="16dp" />
+                    android:layout_height="wrap_content"
+                    android:hint="@string/personal_details_age">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/ageInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="number" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-                <EditText
-                    android:id="@+id/dobInput"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/dobLayout"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:hint="Date of Birth (dd-mm-yyyy)"
-                    android:inputType="date"
-                    android:background="@drawable/bg_login_input"
-                    android:paddingStart="12dp"
-                    android:textColor="#FFFFFF"
-                    android:textColorHint="#FFFFFF"
-                    android:layout_marginBottom="16dp" />
+                    android:layout_height="wrap_content"
+                    android:hint="@string/personal_details_dob"
+                    android:layout_marginTop="@dimen/spacing_medium">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/dobInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="date" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-                <EditText
-                    android:id="@+id/genderInput"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/genderLayout"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:hint="Gender"
-                    android:background="@drawable/bg_login_input"
-                    android:paddingStart="12dp"
-                    android:textColor="#FFFFFF"
-                    android:textColorHint="#FFFFFF"
-                    android:layout_marginBottom="16dp" />
+                    android:layout_height="wrap_content"
+                    android:hint="@string/personal_details_gender"
+                    android:layout_marginTop="@dimen/spacing_medium">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/genderInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-                <EditText
-                    android:id="@+id/fatherNameInput"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/fatherNameLayout"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:hint="Father's Name"
-                    android:background="@drawable/bg_login_input"
-                    android:paddingStart="12dp"
-                    android:textColor="#FFFFFF"
-                    android:textColorHint="#FFFFFF"
-                    android:layout_marginBottom="16dp" />
+                    android:layout_height="wrap_content"
+                    android:hint="@string/personal_details_father"
+                    android:layout_marginTop="@dimen/spacing_medium">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/fatherNameInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textPersonName" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-                <EditText
-                    android:id="@+id/motherNameInput"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/motherNameLayout"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:hint="Mother's Name"
-                    android:background="@drawable/bg_login_input"
-                    android:paddingStart="12dp"
-                    android:textColor="#FFFFFF"
-                    android:textColorHint="#FFFFFF"
-                    android:layout_marginBottom="16dp" />
+                    android:layout_height="wrap_content"
+                    android:hint="@string/personal_details_mother"
+                    android:layout_marginTop="@dimen/spacing_medium">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/motherNameInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textPersonName" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-                <EditText
-                    android:id="@+id/addressInput"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/addressLayout"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
-                    android:layout_height="100dp"
-                    android:hint="Address"
-                    android:gravity="top"
-                    android:background="@drawable/bg_login_input"
-                    android:padding="12dp"
-                    android:textColor="#FFFFFF"
-                    android:textColorHint="#FFFFFF"
-                    android:layout_marginBottom="16dp" />
+                    android:layout_height="wrap_content"
+                    android:hint="@string/personal_details_address"
+                    android:layout_marginTop="@dimen/spacing_medium">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/addressInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="top"
+                        android:minLines="3"
+                        android:inputType="textMultiLine" />
+                </com.google.android.material.textfield.TextInputLayout>
 
                 <TextView
+                    style="@style/Text.Headline"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Security Questions"
-                    android:textColor="@android:color/white"
-                    android:textSize="18sp"
-                    android:layout_marginBottom="16dp"/>
+                    android:text="@string/personal_details_security_title"
+                    android:layout_marginTop="@dimen/spacing_xlarge"
+                    android:layout_marginBottom="@dimen/spacing_medium"/>
 
-                <Spinner
-                    android:id="@+id/securityQuestion1Spinner"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/securityQuestion1Layout"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:entries="@array/security_questions"
-                    android:background="@drawable/bg_login_input"
-                    android:paddingStart="12dp"
-                    android:layout_marginBottom="16dp" />
+                    android:layout_height="wrap_content"
+                    android:hint="@string/personal_details_q1">
+                    <AutoCompleteTextView
+                        android:id="@+id/securityQuestion1Spinner"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="none"
+                        android:hint="@string/personal_details_q1"
+                        android:entries="@array/security_questions" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-                <EditText
-                    android:id="@+id/securityAnswer1Input"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/securityAnswer1Layout"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:hint="Answer 1"
-                    android:background="@drawable/bg_login_input"
-                    android:paddingStart="12dp"
-                    android:textColor="#FFFFFF"
-                    android:textColorHint="#FFFFFF"
-                    android:layout_marginBottom="16dp" />
+                    android:layout_height="wrap_content"
+                    android:hint="@string/personal_details_a1"
+                    android:layout_marginTop="@dimen/spacing_medium">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/securityAnswer1Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-                <Spinner
-                    android:id="@+id/securityQuestion2Spinner"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/securityQuestion2Layout"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:entries="@array/security_questions"
-                    android:background="@drawable/bg_login_input"
-                    android:paddingStart="12dp"
-                    android:layout_marginBottom="16dp" />
+                    android:layout_height="wrap_content"
+                    android:hint="@string/personal_details_q2"
+                    android:layout_marginTop="@dimen/spacing_medium">
+                    <AutoCompleteTextView
+                        android:id="@+id/securityQuestion2Spinner"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="none"
+                        android:hint="@string/personal_details_q2"
+                        android:entries="@array/security_questions" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-                <EditText
-                    android:id="@+id/securityAnswer2Input"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/securityAnswer2Layout"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:hint="Answer 2"
-                    android:background="@drawable/bg_login_input"
-                    android:paddingStart="12dp"
-                    android:textColor="#FFFFFF"
-                    android:textColorHint="#FFFFFF"
-                    android:layout_marginBottom="16dp" />
+                    android:layout_height="wrap_content"
+                    android:hint="@string/personal_details_a2"
+                    android:layout_marginTop="@dimen/spacing_medium">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/securityAnswer2Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text" />
+                </com.google.android.material.textfield.TextInputLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:layout_marginTop="20dp">
-                    <Button
+                    android:layout_marginTop="@dimen/spacing_xlarge">
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/backBtn"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="55dp"
                         android:layout_weight="1"
-                        android:text="Back"
-                        android:layout_marginEnd="8dp"/>
-                    <Button
+                        android:text="@string/personal_details_back"
+                        android:layout_marginEnd="@dimen/spacing_small"/>
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/submitBtn"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="55dp"
                         android:layout_weight="1"
                         android:text="@string/submit"
-                        android:layout_marginStart="8dp"/>
+                        android:layout_marginStart="@dimen/spacing_small"/>
                 </LinearLayout>
 
             </LinearLayout>
-        </LinearLayout>
-    </ScrollView>
-</RelativeLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</ScrollView>

@@ -1,206 +1,169 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#2500D4A3"
+    android:background="@color/app_background"
     tools:context=".ProgressActivity">
 
-    <!-- Toolbar -->
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/toolbar"
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="#6789E2"
-        app:title="Progress"
-        app:titleTextColor="@color/white"
-        android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
-        app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
+        android:layout_height="wrap_content">
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:title="@string/progress_title"
+            style="@style/Widget.Material3.Toolbar.Primary" />
+    </com.google.android.material.appbar.AppBarLayout>
 
-    <!-- Scrollable Content -->
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <LinearLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="@dimen/spacing_large">
 
-            <!-- Date and Header -->
             <TextView
                 android:id="@+id/tvDate"
+                style="@style/Text.Headline"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Tuesday, October 28"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:textColor="#4B164C" />
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                tools:text="Tuesday, October 28" />
 
             <TextView
+                android:id="@+id/tvSubtitle"
+                style="@style/Text.Subtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Here is your progress summary."
-                android:textColor="#555555"
-                android:layout_marginTop="4dp" />
+                android:text="@string/progress_subtitle"
+                app:layout_constraintTop_toBottomOf="@id/tvDate"
+                app:layout_constraintStart_toStartOf="parent"
+                android:layout_marginTop="@dimen/spacing_xsmall" />
 
-            <!-- Summary Cards -->
-            <GridLayout
-                android:layout_width="match_parent"
+            <androidx.constraintlayout.helper.widget.Flow
+                android:id="@+id/flowGrid"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:columnCount="2"
-                android:layout_marginTop="16dp">
+                app:flow_wrapMode="chain"
+                app:flow_maxElementsWrap="2"
+                app:flow_horizontalStyle="spread_inside"
+                app:flow_horizontalGap="@dimen/spacing_medium"
+                app:flow_verticalGap="@dimen/spacing_medium"
+                app:constraint_referenced_ids="cardGamesPlayed,cardAvgScore,cardAvgAccuracy"
+                app:layout_constraintTop_toBottomOf="@+id/tvSubtitle"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                android:layout_marginTop="@dimen/spacing_large" />
 
-                <!-- Games Played -->
-                <androidx.cardview.widget.CardView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    app:cardCornerRadius="12dp"
-                    android:layout_margin="8dp"
-                    app:cardBackgroundColor="#FFFFFF"
-                    app:cardElevation="3dp">
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardGamesPlayed"
+                style="@style/Widget.Ambieye.DashboardCard.GridItem"
+                app:layout_constraintWidth_percent="0.5">
+                <LinearLayout style="@style/Widget.Ambieye.DashboardCard.Content">
+                    <TextView
+                        style="@style/Widget.Ambieye.DashboardCard.Subtitle"
+                        android:text="@string/progress_games_played" />
+                    <TextView
+                        android:id="@+id/tvGamesPlayed"
+                        style="@style/Widget.Ambieye.DashboardCard.Title"
+                        android:textSize="24sp"
+                        tools:text="3" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardAvgScore"
+                style="@style/Widget.Ambieye.DashboardCard.GridItem"
+                app:layout_constraintWidth_percent="0.5">
+                <LinearLayout style="@style/Widget.Ambieye.DashboardCard.Content">
+                    <TextView
+                        style="@style/Widget.Ambieye.DashboardCard.Subtitle"
+                        android:text="@string/progress_avg_score" />
+                    <TextView
+                        android:id="@+id/tvAvgScore"
+                        style="@style/Widget.Ambieye.DashboardCard.Title"
+                        android:textSize="24sp"
+                        tools:text="74" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Games Played"
-                            android:textSize="14sp"
-                            android:textColor="#4B164C" />
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardAvgAccuracy"
+                style="@style/Widget.Ambieye.DashboardCard.GridItem"
+                app:layout_constraintWidth_percent="0.5">
+                <LinearLayout style="@style/Widget.Ambieye.DashboardCard.Content">
+                    <TextView
+                        style="@style/Widget.Ambieye.DashboardCard.Subtitle"
+                        android:text="@string/progress_avg_accuracy" />
+                    <TextView
+                        android:id="@+id/tvAvgAccuracy"
+                        style="@style/Widget.Ambieye.DashboardCard.Title"
+                        android:textSize="24sp"
+                        tools:text="74%" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-                        <TextView
-                            android:id="@+id/tvGamesPlayed"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="3"
-                            android:textSize="24sp"
-                            android:textStyle="bold"
-                            android:textColor="#4B164C" />
-                    </LinearLayout>
-                </androidx.cardview.widget.CardView>
-
-                <!-- Avg Score -->
-                <androidx.cardview.widget.CardView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    app:cardCornerRadius="12dp"
-                    android:layout_margin="8dp"
-                    app:cardBackgroundColor="#FFFFFF"
-                    app:cardElevation="3dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Avg Score"
-                            android:textSize="14sp"
-                            android:textColor="#4B164C" />
-
-                        <TextView
-                            android:id="@+id/tvAvgScore"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="74"
-                            android:textSize="24sp"
-                            android:textStyle="bold"
-                            android:textColor="#4B164C" />
-                    </LinearLayout>
-                </androidx.cardview.widget.CardView>
-
-                <!-- Avg Accuracy -->
-                <androidx.cardview.widget.CardView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    app:cardCornerRadius="12dp"
-                    android:layout_margin="8dp"
-                    app:cardBackgroundColor="#FFFFFF"
-                    app:cardElevation="3dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Avg Accuracy"
-                            android:textSize="14sp"
-                            android:textColor="#4B164C" />
-
-                        <TextView
-                            android:id="@+id/tvAvgAccuracy"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="74%"
-                            android:textSize="24sp"
-                            android:textStyle="bold"
-                            android:textColor="#4B164C" />
-                    </LinearLayout>
-                </androidx.cardview.widget.CardView>
-            </GridLayout>
-
-            <!-- Overall Progress -->
             <TextView
+                android:id="@+id/tvOverallTitle"
+                style="@style/Text.Headline"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Overall Progress"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:layout_marginTop="24dp"
-                android:textColor="#4B164C" />
+                android:text="@string/progress_overall"
+                android:layout_marginTop="@dimen/spacing_xlarge"
+                app:layout_constraintTop_toBottomOf="@id/flowGrid"
+                app:layout_constraintStart_toStartOf="parent" />
 
-            <ProgressBar
+            <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/progressOverall"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:progressTint="#4B164C"
-                android:progress="25" />
+                android:layout_marginTop="@dimen/spacing_medium"
+                app:trackCornerRadius="@dimen/corner_radius_small"
+                app:layout_constraintTop_toBottomOf="@id/tvOverallTitle"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                tools:progress="25" />
 
             <TextView
                 android:id="@+id/tvOverallProgress"
+                style="@style/Text.Subtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="3 of 12 games completed (25%)"
-                android:textColor="#555555"
-                android:layout_gravity="end" />
+                android:layout_marginTop="@dimen/spacing_xsmall"
+                app:layout_constraintTop_toBottomOf="@id/progressOverall"
+                app:layout_constraintEnd_toEndOf="parent"
+                tools:text="3 of 12 games completed (25%)" />
 
-            <!-- Today's Games -->
             <TextView
+                android:id="@+id/tvTodayTitle"
+                style="@style/Text.Headline"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Today's Games"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="#4B164C"
-                android:layout_marginTop="24dp" />
+                android:text="@string/progress_today_games"
+                android:layout_marginTop="@dimen/spacing_xlarge"
+                app:layout_constraintTop_toBottomOf="@id/tvOverallProgress"
+                app:layout_constraintStart_toStartOf="parent" />
 
             <LinearLayout
                 android:id="@+id/layoutTodayGames"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:layout_marginTop="8dp" />
+                android:layout_marginTop="@dimen/spacing_medium"
+                app:layout_constraintTop_toBottomOf="@id/tvTodayTitle"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent" />
 
-        </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
-</LinearLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

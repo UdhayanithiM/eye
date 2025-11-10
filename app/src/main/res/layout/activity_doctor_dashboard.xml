@@ -1,218 +1,237 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F0F4F8"
+    android:background="@color/app_background"
     tools:context=".DoctorDashboardActivity">
 
-    <!-- Header -->
+    <!-- 1. Attractive Header Wave -->
+    <View
+        android:id="@+id/headerView"
+        android:layout_width="0dp"
+        android:layout_height="240dp"
+        android:background="@drawable/bg_auth_wave"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- 2. Header Content -->
+    <TextView
+        android:id="@+id/welcomeLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/doctor_welcome_back"
+        android:textColor="@color/brand_on_primary"
+        android:textSize="@dimen/text_size_subtitle"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginTop="@dimen/spacing_xlarge"
+        android:layout_marginStart="@dimen/spacing_xlarge" />
+
+    <TextView
+        android:id="@+id/doctorName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        tools:text="Dr. Tester"
+        android:textColor="@color/brand_on_primary"
+        android:textSize="@dimen/text_size_headline"
+        android:textStyle="bold"
+        app:layout_constraintTop_toBottomOf="@id/welcomeLabel"
+        app:layout_constraintStart_toStartOf="@+id/welcomeLabel"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginEnd="@dimen/spacing_xlarge" />
+
+    <!-- 3. Summary Cards (Now inside the header) -->
     <LinearLayout
-        android:id="@+id/headerLayout"
-        android:layout_width="match_parent"
+        android:id="@+id/summaryContainer"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_doctor_header_gradient"
-        android:orientation="vertical"
-        android:padding="24dp">
+        android:orientation="horizontal"
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/spacing_small"
+        app:layout_constraintTop_toBottomOf="@id/doctorName"
+        app:layout_constraintBottom_toBottomOf="@id/headerView"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Welcome back,"
-            android:textColor="@android:color/white"
-            android:textSize="20sp" />
-
-        <TextView
-            android:id="@+id/doctorName"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Dr. tester"
-            android:textColor="@android:color/white"
-            android:textSize="28sp"
-            android:textStyle="bold" />
-
-    </LinearLayout>
-
-    <!-- Summary Cards -->
-    <GridLayout
-        android:id="@+id/summaryGrid"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/headerLayout"
-        android:columnCount="2"
-        android:padding="12dp"
-        android:layout_marginTop="-50dp">
-
-        <androidx.cardview.widget.CardView
+        <!-- Patients Card -->
+        <com.google.android.material.card.MaterialCardView
             android:id="@+id/patientsCard"
-            style="@style/DashboardCard.Doctor">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:gravity="center">
-
+            style="@style/Widget.Ambieye.DashboardCard.Summary">
+            <LinearLayout style="@style/Widget.Ambieye.DashboardCard.Content">
                 <ImageView
-                    android:layout_width="50dp"
-                    android:layout_height="50dp"
+                    style="@style/Widget.Ambieye.DashboardCard.Icon"
                     android:src="@drawable/ic_patients"
-                    app:tint="@color/dark_purple" />
-
+                    android:contentDescription="@null" />
                 <TextView
                     android:id="@+id/patientsCount"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="0"
-                    android:textSize="28sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/dark_purple"/>
-
+                    style="@style/Widget.Ambieye.DashboardCard.Title"
+                    tools:text="1" />
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Patients"/>
+                    style="@style/Widget.Ambieye.DashboardCard.Subtitle"
+                    android:text="@string/doctor_patients" />
             </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-        </androidx.cardview.widget.CardView>
-
-        <androidx.cardview.widget.CardView
+        <!-- Queries Card -->
+        <com.google.android.material.card.MaterialCardView
             android:id="@+id/queriesCard"
-            style="@style/DashboardCard.Doctor">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:gravity="center">
-
+            style="@style/Widget.Ambieye.DashboardCard.Summary">
+            <LinearLayout style="@style/Widget.Ambieye.DashboardCard.Content">
                 <ImageView
-                    android:layout_width="50dp"
-                    android:layout_height="50dp"
+                    style="@style/Widget.Ambieye.DashboardCard.Icon"
                     android:src="@drawable/ic_queries"
-                    app:tint="@color/dark_purple" />
-
+                    android:contentDescription="@null" />
                 <TextView
                     android:id="@+id/queriesCount"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="0"
-                    android:textSize="28sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/dark_purple"/>
-
+                    style="@style/Widget.Ambieye.DashboardCard.Title"
+                    tools:text="2" />
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Pending Queries"/>
+                    style="@style/Widget.Ambieye.DashboardCard.Subtitle"
+                    android:text="@string/doctor_pending_queries" />
             </LinearLayout>
-
-        </androidx.cardview.widget.CardView>
-
-    </GridLayout>
-
-    <!-- Recent Patients -->
-    <TextView
-        android:id="@+id/recentPatientsTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/summaryGrid"
-        android:text="Recent Patients"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="16dp"/>
-
-    <TextView
-        android:id="@+id/seeAllPatients"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/summaryGrid"
-        android:text="See All"
-        android:layout_alignParentEnd="true"
-        android:layout_marginEnd="16dp"
-        android:layout_marginTop="16dp"
-        android:textColor="@color/dark_purple"/>
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recentPatientsRecyclerView"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/recentPatientsTitle"
-        android:orientation="horizontal"
-        android:layout_marginTop="8dp"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"/>
-
-    <LinearLayout
-        android:id="@+id/noPatientsLayout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/recentPatientsTitle"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:padding="16dp"
-        android:visibility="gone">
-
-        <ImageView
-            android:layout_width="60dp"
-            android:layout_height="60dp"
-            android:src="@drawable/ic_no_patients"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="No patients found"/>
-
-        <Button
-            android:id="@+id/addPatientBtn"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Add Patient"
-            android:layout_marginTop="8dp"
-            android:backgroundTint="@color/dark_purple"/>
+        </com.google.android.material.card.MaterialCardView>
 
     </LinearLayout>
-    
-    <!-- Recent Queries -->
-    <TextView
-        android:id="@+id/recentQueriesTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/recentPatientsRecyclerView"
-        android:text="Recent Queries"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:layout_marginStart="16dp"/>
 
-    <TextView
-        android:id="@+id/seeAllQueries"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/recentPatientsRecyclerView"
-        android:text="See All"
-        android:layout_alignParentEnd="true"
-        android:layout_marginEnd="16dp"
-        android:textColor="@color/dark_purple"/>
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recentQueriesRecyclerView"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_below="@id/recentQueriesTitle"
-        android:layout_above="@+id/bottom_navigation"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"/>
-
-    <!-- Bottom Navigation -->
+    <!-- 4. Bottom Navigation (Static at bottom) -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_navigation"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:menu="@menu/bottom_navigation_menu"
         app:itemIconTint="@color/bottom_nav_color"
-        app:itemTextColor="@color/bottom_nav_color"/>
+        app:itemTextColor="@color/bottom_nav_color"
+        app:labelVisibilityMode="labeled" />
 
-</RelativeLayout>
+    <!-- 5. Scrolling Content Area (Perfectly aligned between header and nav) -->
+    <ScrollView
+        android:id="@+id/contentScroll"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toBottomOf="@id/headerView"
+        app:layout_constraintBottom_toTopOf="@id/bottom_navigation"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:paddingBottom="@dimen/spacing_large">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="@dimen/spacing_xlarge"
+            android:paddingTop="@dimen/spacing_large">
+
+            <!-- Recent Patients Title -->
+            <TextView
+                android:id="@+id/recentPatientsTitle"
+                style="@style/Text.Headline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/doctor_recent_patients"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintStart_toStartOf="parent" />
+
+            <TextView
+                android:id="@+id/seeAllPatients"
+                style="@style/Text.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/doctor_see_all"
+                android:textColor="@color/brand_primary"
+                android:textStyle="bold"
+                app:layout_constraintBaseline_toBaselineOf="@id/recentPatientsTitle"
+                app:layout_constraintEnd_toEndOf="parent" />
+
+            <!-- Recent Patients List -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recentPatientsRecyclerView"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_medium"
+                android:orientation="horizontal"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                app:layout_constraintTop_toBottomOf="@id/recentPatientsTitle"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                tools:listitem="@layout/list_item_recent_patient"
+                tools:layout_height="120dp"/>
+
+            <!-- "No Patients" Message -->
+            <LinearLayout
+                android:id="@+id/noPatientsLayout"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="@dimen/spacing_large"
+                android:visibility="gone"
+                app:layout_constraintTop_toBottomOf="@id/recentPatientsTitle"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent">
+
+                <ImageView
+                    android:layout_width="60dp"
+                    android:layout_height="60dp"
+                    android:src="@drawable/ic_no_patients"
+                    app:tint="@color/text_secondary"
+                    android:contentDescription="@null" />
+
+                <TextView
+                    style="@style/Text.Subtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/doctor_no_patients" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/addPatientBtn"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/doctor_add_patient"
+                    android:layout_marginTop="@dimen/spacing_small"/>
+            </LinearLayout>
+
+            <!-- Recent Queries Title -->
+            <TextView
+                android:id="@+id/recentQueriesTitle"
+                style="@style/Text.Headline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/doctor_recent_queries"
+                android:layout_marginTop="@dimen/spacing_xlarge"
+                app:layout_constraintTop_toBottomOf="@id/recentPatientsRecyclerView"
+                app:layout_constraintStart_toStartOf="parent" />
+
+            <TextView
+                android:id="@+id/seeAllQueries"
+                style="@style/Text.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/doctor_see_all"
+                android:textColor="@color/brand_primary"
+                android:textStyle="bold"
+                app:layout_constraintBaseline_toBaselineOf="@id/recentQueriesTitle"
+                app:layout_constraintEnd_toEndOf="parent" />
+
+            <!-- Recent Queries List -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recentQueriesRecyclerView"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_medium"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                app:layout_constraintTop_toBottomOf="@id/recentQueriesTitle"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                tools:listitem="@layout/list_item_query"
+                tools:layout_height="200dp"/>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </ScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -8,12 +8,15 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.LinearLayout;
+// We no longer need this, as the LinearLayout was removed from the new XML
+// import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+// Import the new FloatingActionButton
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 public class PatientDetailsActivity extends AppCompatActivity {
 
@@ -26,13 +29,20 @@ public class PatientDetailsActivity extends AppCompatActivity {
         setSupportActionBar(toolbar);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle("Profile");
+            getSupportActionBar().setDisplayShowTitleEnabled(false); // Title is handled by the collapsing layout
         }
 
         TextView patientNameValue = findViewById(R.id.patientNameValue);
         TextView patientEmailValue = findViewById(R.id.patientEmailValue);
-        TextView editProfileButton = findViewById(R.id.editProfileButton);
-        LinearLayout addDoctorButton = findViewById(R.id.addDoctorButton);
+
+        // --- FIX 1 ---
+        // Find the FloatingActionButton with the new ID
+        FloatingActionButton editProfileFab = findViewById(R.id.editProfileFab);
+
+        // --- FIX 2 ---
+        // The "addDoctorButton" LinearLayout no longer exists in this XML,
+        // so we must remove all references to it.
+        // LinearLayout addDoctorButton = findViewById(R.id.addDoctorButton); // <-- DELETE THIS LINE
 
         SignUpActivity.User user = (SignUpActivity.User) getIntent().getSerializableExtra("USER");
 
@@ -41,15 +51,23 @@ public class PatientDetailsActivity extends AppCompatActivity {
             patientEmailValue.setText(user.email);
         }
 
-        editProfileButton.setOnClickListener(v -> {
+        // --- FIX 3 ---
+        // Attach the click listener to the new FloatingActionButton
+        editProfileFab.setOnClickListener(v -> {
             Intent intent = new Intent(PatientDetailsActivity.this, EditProfileActivity.class);
             intent.putExtra("USER", user);
             startActivity(intent);
         });
 
-        addDoctorButton.setOnClickListener(v -> showAddDoctorDialog());
+        // --- FIX 4 ---
+        // This line must be deleted because addDoctorButton was removed.
+        // addDoctorButton.setOnClickListener(v -> showAddDoctorDialog()); // <-- DELETE THIS LINE
     }
 
+    // --- FIX 5 ---
+    // This entire method is now "dead code" because nothing calls it anymore.
+    // You can safely delete it, as the "Add Doctor" button is not in your new layout.
+    /*
     private void showAddDoctorDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         LayoutInflater inflater = getLayoutInflater();
@@ -75,6 +93,7 @@ public class PatientDetailsActivity extends AppCompatActivity {
 
         dialog.show();
     }
+    */
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {

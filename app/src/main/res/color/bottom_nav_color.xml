@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_checked="true" android:color="@color/dark_purple" />
-    <item android:color="@color/gray"  />
+    <!-- State when item is checked -->
+    <item android:color="@color/brand_primary" android:state_checked="true" />
+
+    <!-- Default state (unchecked) -->
+    <item android:color="@color/text_secondary" />
 </selector>

@@ -1,17 +1,13 @@
 package com.example.ambieye;
 
-import android.content.Context;
-import android.content.Intent;
 import android.os.Bundle;
-import android.view.animation.AnimationUtils;
-import android.view.animation.LayoutAnimationController;
-import android.widget.Button;
-import android.widget.ImageButton;
-
+// --- FIX 1: Import the correct MaterialToolbar class ---
+import com.google.android.material.appbar.MaterialToolbar;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.tabs.TabLayout;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +17,7 @@ public class GamesDashboardActivity extends AppCompatActivity {
     private RecyclerView gamesRecyclerView;
     private GameAdapter gameAdapter;
     private List<Game> gameList = new ArrayList<>();
-    private Button tabIdentify, tabMovement, tabCognitive;
+    // The three Button fields were removed
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,52 +25,59 @@ public class GamesDashboardActivity extends AppCompatActivity {
         setContentView(R.layout.activity_games_dashboard);
 
         gamesRecyclerView = findViewById(R.id.gamesRecyclerView);
-        tabIdentify = findViewById(R.id.tabIdentify);
-        tabMovement = findViewById(R.id.tabMovement);
-        tabCognitive = findViewById(R.id.tabCognitive);
-        ImageButton backButton = findViewById(R.id.backButton);
+
+        // --- NEW MODERN CODE ---
+        TabLayout tabLayout = findViewById(R.id.tabLayout);
+
+        // --- FIX 2: Change the variable type to MaterialToolbar ---
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+        toolbar.setNavigationOnClickListener(v -> finish()); // Handles back button click
+        // --- END NEW CODE ---
 
         gameAdapter = new GameAdapter(this, gameList);
         gamesRecyclerView.setLayoutManager(new GridLayoutManager(this, 2));
         gamesRecyclerView.setAdapter(gameAdapter);
 
-        // Load initial games and highlight the first tab
+        // Load initial games (the first tab)
         loadIdentifyGames();
-        highlightTab(tabIdentify);
+        // highlightTab() call was removed
 
-        backButton.setOnClickListener(v -> finish());
+        // Old backButton listener was removed (handled by toolbar)
 
-        tabIdentify.setOnClickListener(v -> {
-            highlightTab(tabIdentify);
-            loadIdentifyGames();
+        // Old tab OnClickListeners were removed
+
+        // --- NEW MODERN CODE ---
+        // Add the listener for tab selection
+        tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab tab) {
+                switch (tab.getPosition()) {
+                    case 0: // Identify
+                        loadIdentifyGames();
+                        break;
+                    case 1: // Movement
+                        loadMovementGames();
+                        break;
+                    case 2: // Cognitive
+                        loadCognitiveGames();
+                        break;
+                }
+            }
+
+            @Override
+            public void onTabUnselected(TabLayout.Tab tab) { }
+
+            @Override
+            public void onTabReselected(TabLayout.Tab tab) { }
         });
-
-        tabMovement.setOnClickListener(v -> {
-            highlightTab(tabMovement);
-            loadMovementGames();
-        });
-
-        tabCognitive.setOnClickListener(v -> {
-            highlightTab(tabCognitive);
-            loadCognitiveGames();
-        });
+        // --- END NEW CODE ---
     }
 
-    private void highlightTab(Button activeTab) {
-        // Reset all tabs to inactive state
-        tabIdentify.setBackgroundResource(R.drawable.bg_tab_inactive);
-        tabIdentify.setTextColor(ContextCompat.getColor(this, R.color.dark_purple));
-
-        tabMovement.setBackgroundResource(R.drawable.bg_tab_inactive);
-        tabMovement.setTextColor(ContextCompat.getColor(this, R.color.dark_purple));
-
-        tabCognitive.setBackgroundResource(R.drawable.bg_tab_inactive);
-        tabCognitive.setTextColor(ContextCompat.getColor(this, R.color.dark_purple));
-
-        // Set the active tab
-        activeTab.setBackgroundResource(R.drawable.bg_tab_active);
-        activeTab.setTextColor(ContextCompat.getColor(this, android.R.color.white));
-    }
+    // The highlightTab() method was removed
 
     private void runLayoutAnimation(final RecyclerView recyclerView) {
         // Animation temporarily removed to fix crash

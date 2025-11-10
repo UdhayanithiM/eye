@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Ambieye"
+rootProject.name = "EyeNova"
 include(":app")

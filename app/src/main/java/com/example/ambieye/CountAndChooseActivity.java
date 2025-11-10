@@ -39,7 +39,7 @@ public class CountAndChooseActivity extends AppCompatActivity implements View.On
         scoreTextView = findViewById(R.id.scoreTextView);
         timerTextView = findViewById(R.id.timerTextView);
         objectsGrid = findViewById(R.id.objectsGrid);
-        backButton = findViewById(R.id.backButton);
+
         choice1 = findViewById(R.id.choice1);
         choice2 = findViewById(R.id.choice2);
         choice3 = findViewById(R.id.choice3);
@@ -49,7 +49,7 @@ public class CountAndChooseActivity extends AppCompatActivity implements View.On
         choice2.setOnClickListener(this);
         choice3.setOnClickListener(this);
         choice4.setOnClickListener(this);
-        backButton.setOnClickListener(v -> finish());
+
 
         startNewRound();
         startTimer();

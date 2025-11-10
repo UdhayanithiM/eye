@@ -1,36 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="120dp"
     android:layout_height="wrap_content"
-    android:layout_margin="8dp"
-    app:cardCornerRadius="8dp"
-    app:cardElevation="4dp">
+    style="@style/Widget.Ambieye.DashboardCard"
+    android:layout_marginHorizontal="@dimen/spacing_small"
+    android:layout_marginVertical="@dimen/spacing_small">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:gravity="center"
-        android:padding="16dp">
+        android:padding="@dimen/spacing_medium">
 
         <de.hdodenhof.circleimageview.CircleImageView
             android:id="@+id/patientImage"
             android:layout_width="60dp"
             android:layout_height="60dp"
             android:src="@drawable/ic_profile_placeholder"
-            app:civ_border_width="2dp"
-            app:civ_border_color="@color/dark_purple"/>
+            app:civ_border_width="@dimen/spacing_xxsmall"
+            app:civ_border_color="@color/brand_primary"/>
 
         <TextView
             android:id="@+id/patientName"
+            style="@style/Text.Body"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Patient Name"
             android:textStyle="bold"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/spacing_small"
             android:singleLine="true"
-            android:ellipsize="end"/>
+            android:ellipsize="end"
+            tools:text="Patient Name" />
 
     </LinearLayout>
-</androidx.cardview.widget.CardView>
+
+</com.google.android.material.card.MaterialCardView>

@@ -5,11 +5,14 @@ import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
+import android.widget.ProgressBar; // <-- THIS IS THE FIX
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+
+// Import for your other progress bar
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -19,7 +22,7 @@ public class ProgressActivity extends AppCompatActivity {
 
     private LinearLayout layoutTodayGames;
     private TextView tvDate, tvGamesPlayed, tvAvgScore, tvAvgAccuracy, tvOverallProgress;
-    private ProgressBar progressOverall;
+    private LinearProgressIndicator progressOverall; // This is the class-level one
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -31,7 +34,7 @@ public class ProgressActivity extends AppCompatActivity {
         setSupportActionBar(toolbar);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle("Progress Summary");
+            getSupportActionBar().setTitle(R.string.progress_title);
         }
 
         tvDate = findViewById(R.id.tvDate);
@@ -71,12 +74,16 @@ public class ProgressActivity extends AppCompatActivity {
         TextView tvScore = gameView.findViewById(R.id.tvScore);
         TextView tvTime = gameView.findViewById(R.id.tvTime);
         TextView tvAccuracy = gameView.findViewById(R.id.tvAccuracy);
+
+        // This line will now work because you imported ProgressBar
         ProgressBar progressBar = gameView.findViewById(R.id.progressBarGame);
 
         tvGameName.setText(name);
         tvScore.setText("Score: " + score);
         tvTime.setText(time);
         tvAccuracy.setText(accuracy + "%");
+
+        // This line will also work now
         progressBar.setProgress(accuracy);
 
         layoutTodayGames.addView(gameView);

@@ -10,7 +10,9 @@ import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
+
+// --- FIX 1: Import the correct MaterialToolbar ---
+import com.google.android.material.appbar.MaterialToolbar;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -34,11 +36,12 @@ public class SelectColoredBallsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_select_colored_balls);
 
-        Toolbar toolbar = findViewById(R.id.toolbar);
+        // --- FIX 2: Use the MaterialToolbar from the XML ---
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setDisplayShowTitleEnabled(false);
+            // The title is already set in your XML (app:title), so we don't need to set it here.
         }
 
         scoreTextView = findViewById(R.id.scoreTextView);
@@ -77,6 +80,7 @@ public class SelectColoredBallsActivity extends AppCompatActivity {
         generateBalls();
     }
 
+    // --- FIX 3: THIS IS THE ALIGNMENT FIX ---
     private void generateBalls() {
         List<Integer> balls = new ArrayList<>();
         for (int i = 0; i < 5; i++) { // Add 5 correct balls
@@ -92,26 +96,44 @@ public class SelectColoredBallsActivity extends AppCompatActivity {
 
         Collections.shuffle(balls);
 
-        for (int ballColor : balls) {
+        // We use a counter to assign rows and columns
+        for (int i = 0; i < balls.size(); i++) {
+            int ballColor = balls.get(i);
+
             ImageView ball = new ImageView(this);
             ball.setImageResource(ballColor);
             ball.setOnClickListener(this::onBallClicked);
+            ball.setPadding(8, 8, 8, 8); // Add some padding
 
+            // --- THIS IS THE KEY LOGIC ---
+            // Calculate row and column
+            int row = i / ballsGrid.getColumnCount();
+            int col = i % ballsGrid.getColumnCount();
+
+            // Create layout params that use weights (1f)
+            // This tells the grid to divide all space equally.
             GridLayout.LayoutParams params = new GridLayout.LayoutParams();
-            params.width = 0;
-            params.height = GridLayout.LayoutParams.WRAP_CONTENT;
-            params.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
-            params.rowSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
-            ball.setLayoutParams(params);
+            params.width = 0;  // Use 0dp for width to let weight take over
+            params.height = 0; // Use 0dp for height
+            params.columnSpec = GridLayout.spec(col, 1f);
+            params.rowSpec = GridLayout.spec(row, 1f);
 
+            // Set margins (your XML usesDefaultMargins, but this is more explicit)
+            int margin = 8;
+            params.setMargins(margin, margin, margin, margin);
+
+            ball.setLayoutParams(params);
             ballsGrid.addView(ball);
         }
     }
+    // --- END OF FIX ---
+
 
     public void onBallClicked(View view) {
         ImageView clickedBall = (ImageView) view;
 
-        if (clickedBall.getDrawable().getConstantState() == getResources().getDrawable(correctColor).getConstantState()) {
+        // Use getDrawable().getConstantState() for reliable comparison
+        if (clickedBall.getDrawable().getConstantState() == getResources().getDrawable(correctColor, getTheme()).getConstantState()) {
             score++;
             scoreTextView.setText("Score: " + score);
             clickedBall.setVisibility(View.INVISIBLE);
@@ -123,7 +145,7 @@ public class SelectColoredBallsActivity extends AppCompatActivity {
         boolean allFound = true;
         for (int i = 0; i < ballsGrid.getChildCount(); i++) {
             ImageView ball = (ImageView) ballsGrid.getChildAt(i);
-            if (ball.getDrawable().getConstantState() == getResources().getDrawable(correctColor).getConstantState()
+            if (ball.getDrawable().getConstantState() == getResources().getDrawable(correctColor, getTheme()).getConstantState()
                     && ball.getVisibility() == View.VISIBLE) {
                 allFound = false;
                 break;
@@ -139,11 +161,11 @@ public class SelectColoredBallsActivity extends AppCompatActivity {
     private void endGame() {
         timer.cancel();
         new AlertDialog.Builder(this)
-            .setTitle("Game Over!")
-            .setMessage("Your score: " + score)
-            .setPositiveButton("OK", (dialog, which) -> finish())
-            .setCancelable(false)
-            .show();
+                .setTitle("Game Over!")
+                .setMessage("Your score: " + score)
+                .setPositiveButton("OK", (dialog, which) -> finish())
+                .setCancelable(false)
+                .show();
     }
 
     @Override

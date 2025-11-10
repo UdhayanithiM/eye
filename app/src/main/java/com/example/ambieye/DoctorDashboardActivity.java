@@ -108,7 +108,9 @@ public class DoctorDashboardActivity extends AppCompatActivity {
                 startActivity(intent);
                 return true;
             } else if (itemId == R.id.navigation_settings) {
-                Intent intent = new Intent(DoctorDashboardActivity.this, SettingsActivity.class);
+                // --- THIS IS THE FIX ---
+                // Open the new DoctorSettingsActivity
+                Intent intent = new Intent(DoctorDashboardActivity.this, DoctorSettingsActivity.class);
                 intent.putExtra("USER", currentUser);
                 startActivity(intent);
                 return true;

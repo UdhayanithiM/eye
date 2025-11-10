@@ -3,7 +3,10 @@ package com.example.ambieye;
 import android.os.Bundle;
 import android.view.MenuItem;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
+
+// --- FIX 1: Import the correct MaterialToolbar class ---
+import com.google.android.material.appbar.MaterialToolbar;
+
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -21,11 +24,13 @@ public class HistoryActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_history);
 
-        Toolbar toolbar = findViewById(R.id.toolbar);
+        // --- FIX 2: Change the variable type to MaterialToolbar ---
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle("Game History");
+            // --- FIX 3: Use the string resource for the title ---
+            getSupportActionBar().setTitle(R.string.history_title);
         }
 
         historyRecyclerView = findViewById(R.id.historyRecyclerView);
