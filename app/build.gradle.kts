@@ -1,9 +1,6 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android") version "1.9.0"
-
-    // REMOVE 'kotlin-kapt' and ADD 'com.google.devtools.ksp'
-    // The KSP version "1.9.0-1.0.13" is built for Kotlin version 1.9.0
     id("com.google.devtools.ksp") version "1.9.0-1.0.13"
 }
 
@@ -33,13 +30,15 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+
+        // --- THIS IS THE FIX ---
+        // Use 'isCoreLibraryDesugaringEnabled' for Kotlin DSL
+        isCoreLibraryDesugaringEnabled = true
     }
 
-    // --- ADD THIS BLOCK TO FIX THE BUILD ERROR ---
     kotlinOptions {
         jvmTarget = "17"
     }
-    // --- END OF FIX ---
 
     buildFeatures {
         viewBinding = true
@@ -72,4 +71,7 @@ dependencies {
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     // Gson Converter - For converting JSON to Java objects
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+
+    // --- THIS IS THE FIX (Kotlin DSL syntax) ---
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
 }

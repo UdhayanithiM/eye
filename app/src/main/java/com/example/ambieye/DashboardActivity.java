@@ -89,10 +89,14 @@ public class DashboardActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        // --- THIS IS THE FIX ---
         cardQueries.setOnClickListener(v -> {
             Intent intent = new Intent(DashboardActivity.this, QueriesActivity.class);
+            // We must send the user ID to the next screen
+            intent.putExtra("LOCAL_USER_ID", localUserId);
             startActivity(intent);
         });
+        // --- END OF FIX ---
 
         cardHistory.setOnClickListener(v -> {
             Intent intent = new Intent(DashboardActivity.this, HistoryActivity.class);

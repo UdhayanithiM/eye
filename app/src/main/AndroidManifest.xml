@@ -63,8 +63,19 @@
         <activity android:name=".PatientListActivity" android:exported="false" />
         <activity android:name=".PersonalDetailsActivity" android:exported="false" />
         <activity android:name=".ResetPasswordActivity" android:exported="false" />
-        <activity android:name=".QueriesActivity" android:exported="false" />
-        <activity android:name=".PatientDetailsActivity" android:exported="false" />
+
+        <activity android:name=".QueriesActivity"
+            android:exported="false" />
+
+        <activity android:name=".DoctorQueriesActivity"
+            android:exported="false" />
+
+        <activity android:name=".QueryChatActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Ambieye.WithToolbar" />
+        <activity android:name=".PatientDetailsActivity"
+            android:exported="false" />
+
         <activity android:name=".EditProfileActivity" android:exported="false" />
         <activity android:name=".ReminderActivity" android:exported="false" />
         <activity android:name=".ReviewDatesActivity" android:exported="false" />
@@ -73,6 +84,7 @@
         <activity android:name=".HistoryActivity"
             android:exported="false"
             android:theme="@style/Theme.Ambieye.WithToolbar" />
+
 
     </application>
 

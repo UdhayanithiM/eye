@@ -15,4 +15,22 @@ public class QueryMessageResponse {
 
     @SerializedName("sender_id")
     int senderId;
+
+    // --- ADDED GETTERS TO FIX ADAPTER ERRORS ---
+
+    public int getId() {
+        return id;
+    }
+
+    public String getMessageText() {
+        return messageText;
+    }
+
+    public String getTimestamp() {
+        return timestamp;
+    }
+
+    public int getSenderId() {
+        return senderId;
+    }
 }

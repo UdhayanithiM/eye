@@ -15,7 +15,10 @@ import com.example.ambieye.api.model.RegisterRequest;
 import com.example.ambieye.api.model.UserResponse;
 import com.example.ambieye.api.model.DoctorLinkRequest;
 import com.example.ambieye.api.model.QueryResponse; // For getMyQueries
-import com.example.ambieye.api.model.PatientInfoResponse; // <-- 2. ADDED THIS IMPORT
+import com.example.ambieye.api.model.PatientInfoResponse;
+import com.example.ambieye.api.model.QueryCreateRequest;
+import com.example.ambieye.api.model.QueryMessageRequest;  // <-- 1. ADDED THIS IMPORT
+import com.example.ambieye.api.model.QueryMessageResponse; // <-- 2. ADDED THIS IMPORT
 
 /**
  * Interface defining all the API endpoints for Retrofit.
@@ -66,7 +69,6 @@ public interface ApiService {
     @GET("queries/me/")
     Call<List<QueryResponse>> getMyQueries(@Header("Authorization") String token);
 
-    // --- 3. ADDED THIS NEW ENDPOINT ---
     /**
      * Endpoint to get all patients linked to the authenticated doctor.
      * @param token The doctor's authentication token.
@@ -74,8 +76,45 @@ public interface ApiService {
      */
     @GET("patients/me/")
     Call<List<PatientInfoResponse>> getMyPatients(@Header("Authorization") String token);
-    // --- END OF ADD ---
 
-    // --- Add other endpoints as needed ---
-    // (We will add game-sessions, queries, etc. later)
+    /**
+     * Endpoint to create a new query thread.
+     * @param token The user's authentication token.
+     * @param request The query data (subject, urgency, first message).
+     * @return A Call object for the newly created QueryResponse.
+     */
+    @POST("queries/")
+    Call<QueryResponse> createQuery(
+            @Header("Authorization") String token,
+            @Body QueryCreateRequest request
+    );
+
+    // --- 3. ADDED THIS METHOD ---
+    /**
+     * Endpoint to get the details and all messages for a single query.
+     * @param token The user's authentication token.
+     * @param queryId The ID of the query to fetch.
+     * @return A Call object for the full QueryResponse.
+     */
+    @GET("queries/{query_id}/")
+    Call<QueryResponse> getQueryDetails(
+            @Header("Authorization") String token,
+            @Path("query_id") int queryId
+    );
+
+    // --- 4. AND ADDED THIS METHOD ---
+    /**
+     * Endpoint to send a new message in an existing query.
+     * @param token The user's authentication token.
+     * @param queryId The ID of the query to post to.
+     * @param request The message text.
+     * @return A Call object for the new QueryMessageResponse.
+     */
+    @POST("queries/{query_id}/messages/")
+    Call<QueryMessageResponse> postMessage(
+            @Header("Authorization") String token,
+            @Path("query_id") int queryId,
+            @Body QueryMessageRequest request
+    );
+
 }

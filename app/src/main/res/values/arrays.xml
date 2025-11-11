@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
     <string-array name="user_roles">
         <item>Patient</item>
         <item>Doctor</item>
@@ -10,6 +11,12 @@
         <item>What was the name of your first pet?</item>
         <item>What city were you born in?</item>
         <item>What is your favorite book?</item>
+    </string-array>
+
+    <string-array name="urgency_levels">
+        <item>Low</item>
+        <item>Medium</item>
+        <item>High</item>
     </string-array>
 
 </resources>

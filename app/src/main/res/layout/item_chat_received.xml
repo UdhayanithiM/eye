@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingVertical="@dimen/spacing_xsmall"
+    android:paddingHorizontal="@dimen/spacing_medium">
+
+    <LinearLayout
+        android:id="@+id/messageLayout"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/spacing_medium"
+        android:background="@drawable/bg_chat_received_modern"
+        android:layout_alignParentStart="true"
+        android:layout_marginEnd="80dp">
+
+        <TextView
+            android:id="@+id/senderNameText"
+            style="@style/Text.Body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/brand_primary"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp"
+            tools:text="Patient Name" />
+
+        <TextView
+            android:id="@+id/messageText"
+            style="@style/Text.Body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/text_primary"
+            tools:text="Sample Received Message" />
+
+        <TextView
+            android:id="@+id/timestampText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="4dp"
+            android:textSize="@dimen/text_size_small"
+            android:textColor="@color/text_secondary"
+            tools:text="11:01 PM | October 11" />
+
+    </LinearLayout>
+
+</RelativeLayout>

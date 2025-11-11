@@ -12,6 +12,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
@@ -35,9 +36,8 @@ public class SettingsActivity extends AppCompatActivity {
 
     private static final String TAG = "SettingsActivity";
 
-    private TextView userName, userEmail;
+    private TextView userName, userEmail, addDoctorText;
     private ImageView addDoctorIcon;
-    private TextView addDoctorText;
     private CardView addDoctorCard;
 
     private AppDatabase db;
@@ -52,73 +52,59 @@ public class SettingsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
 
-        // Get user ID from intent
         localUserId = getIntent().getIntExtra("LOCAL_USER_ID", -1);
         if (localUserId == -1) {
-            Toast.makeText(this, "Error: User ID not found.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.error_user_id_not_found, Toast.LENGTH_LONG).show();
             finish();
             return;
         }
 
-        // Initialize core components
         db = AppDatabase.getDatabase(getApplicationContext());
         executor = Executors.newSingleThreadExecutor();
         apiService = RetrofitClient.getApiService();
 
-        // Bind views
         userName = findViewById(R.id.userName);
         userEmail = findViewById(R.id.userEmail);
         Button editProfileBtn = findViewById(R.id.editProfileBtn);
         addDoctorCard = findViewById(R.id.addDoctorCard);
-
         Button logoutBtn = findViewById(R.id.logoutBtn);
         Button deleteAccountBtn = findViewById(R.id.deleteAccountBtn);
         addDoctorIcon = findViewById(R.id.addDoctorIcon);
         addDoctorText = findViewById(R.id.addDoctorText);
 
-        // Load user info
         loadPatientInfo();
 
-        // Edit profile
         editProfileBtn.setOnClickListener(v -> {
             if (currentUserEntity != null) {
-                Intent intent = new Intent(SettingsActivity.this, EditProfileActivity.class);
+                Intent intent = new Intent(this, EditProfileActivity.class);
                 intent.putExtra("LOCAL_USER_ID", localUserId);
                 startActivity(intent);
             } else {
-                Toast.makeText(this, "User data not available.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.error_user_data_not_available, Toast.LENGTH_SHORT).show();
             }
         });
 
-        // ✅ Fixed Click: Attach listener directly
         addDoctorCard.setOnClickListener(v -> {
             Log.d(TAG, "Doctor card clicked!");
-            Toast.makeText(this, "Card clicked!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.toast_card_clicked, Toast.LENGTH_SHORT).show();
             showAddDoctorDialog();
         });
 
-        // Logout
         logoutBtn.setOnClickListener(v -> {
             clearAuthToken();
-            Intent intent = new Intent(SettingsActivity.this, LoginActivity.class);
+            Intent intent = new Intent(this, LoginActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
             finish();
         });
 
-        // Delete Account
-        deleteAccountBtn.setOnClickListener(v -> {
-            Toast.makeText(this, "Delete Account Clicked", Toast.LENGTH_SHORT).show();
-        });
+        deleteAccountBtn.setOnClickListener(v ->
+                Toast.makeText(this, R.string.toast_delete_account, Toast.LENGTH_SHORT).show());
     }
 
-    /**
-     * Show dialog to link with doctor
-     */
     private void showAddDoctorDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        LayoutInflater inflater = getLayoutInflater();
-        View dialogView = inflater.inflate(R.layout.dialog_add_doctor, null);
+        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_add_doctor, null);
         builder.setView(dialogView);
 
         final EditText etDoctorId = dialogView.findViewById(R.id.etDoctorId);
@@ -132,24 +118,20 @@ public class SettingsActivity extends AppCompatActivity {
             if (!doctorCode.isEmpty()) {
                 linkToDoctor(doctorCode, dialog);
             } else {
-                Toast.makeText(SettingsActivity.this, "Please enter a Doctor ID.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.error_enter_doctor_id, Toast.LENGTH_SHORT).show();
             }
         });
 
         btnCancel.setOnClickListener(v -> dialog.dismiss());
-
         dialog.show();
     }
 
-    /**
-     * API call to link user with a doctor
-     */
     private void linkToDoctor(String doctorCode, AlertDialog dialog) {
-        Toast.makeText(this, "Connecting to doctor...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.toast_connecting_doctor, Toast.LENGTH_SHORT).show();
 
         String authToken = getAuthToken();
         if (authToken == null) {
-            Toast.makeText(this, "Error: Not logged in. Please restart app.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.error_not_logged_in, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -157,7 +139,7 @@ public class SettingsActivity extends AppCompatActivity {
 
         apiService.linkDoctor(authToken, request).enqueue(new Callback<UserResponse>() {
             @Override
-            public void onResponse(Call<UserResponse> call, Response<UserResponse> response) {
+            public void onResponse(@NonNull Call<UserResponse> call, @NonNull Response<UserResponse> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     UserResponse userResponse = response.body();
 
@@ -169,74 +151,68 @@ public class SettingsActivity extends AppCompatActivity {
                         runOnUiThread(SettingsActivity.this::loadPatientInfo);
                     });
 
-                    Toast.makeText(SettingsActivity.this, "Successfully linked to doctor!", Toast.LENGTH_LONG).show();
+                    Toast.makeText(SettingsActivity.this, R.string.toast_link_success, Toast.LENGTH_LONG).show();
                     dialog.dismiss();
 
                 } else {
-                    String errorMsg = "Failed to link. Please check the code.";
+                    String errorMsg = getString(R.string.error_link_failed);
                     if (response.code() == 404) {
-                        errorMsg = "Doctor code not found.";
+                        errorMsg = getString(R.string.error_doctor_not_found);
                     }
                     Toast.makeText(SettingsActivity.this, errorMsg, Toast.LENGTH_LONG).show();
                 }
             }
 
             @Override
-            public void onFailure(Call<UserResponse> call, Throwable t) {
-                Toast.makeText(SettingsActivity.this, "Network error: " + t.getMessage(), Toast.LENGTH_LONG).show();
+            public void onFailure(@NonNull Call<UserResponse> call, @NonNull Throwable t) {
+                Toast.makeText(SettingsActivity.this,
+                        getString(R.string.error_network, t.getMessage()), Toast.LENGTH_LONG).show();
             }
         });
     }
 
-    /**
-     * Load user data from local DB
-     */
     private void loadPatientInfo() {
         executor.execute(() -> {
             currentUserEntity = db.userDao().findById(localUserId);
-
             runOnUiThread(() -> {
                 if (currentUserEntity != null) {
                     userName.setText(currentUserEntity.fullName);
                     userEmail.setText(currentUserEntity.email);
                     updateDoctorCardUI();
                 } else {
-                    userName.setText("Patient User");
-                    userEmail.setText("N/A");
+                    userName.setText(R.string.default_user_name);
+                    userEmail.setText(R.string.default_user_email);
                 }
             });
         });
     }
 
-    /**
-     * Update doctor link UI based on user data
-     */
     private void updateDoctorCardUI() {
         if (addDoctorCard == null || addDoctorIcon == null || addDoctorText == null)
             return;
 
         boolean linked = currentUserEntity != null && currentUserEntity.linkedDoctorId != null;
 
+        // Always clickable so user can re-link
+        addDoctorCard.setClickable(true);
+
         if (linked) {
-            addDoctorCard.setClickable(false);
-            addDoctorText.setText("Linked to Doctor");
+            addDoctorText.setText(R.string.text_linked_to_doctor);
             addDoctorText.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
             addDoctorIcon.setImageResource(R.drawable.ic_add_doctor);
             addDoctorIcon.setColorFilter(ContextCompat.getColor(this, R.color.state_success));
         } else {
-            addDoctorCard.setClickable(true);
             addDoctorText.setText(R.string.settings_add_doctor);
             addDoctorText.setTextColor(ContextCompat.getColor(this, R.color.brand_primary));
             addDoctorIcon.setImageResource(R.drawable.ic_add_doctor);
             addDoctorIcon.setColorFilter(ContextCompat.getColor(this, R.color.brand_primary));
-
-            // Ensure listener stays attached
-            addDoctorCard.setOnClickListener(v -> {
-                Log.d(TAG, "Doctor card clicked!");
-                Toast.makeText(this, "Card clicked!", Toast.LENGTH_SHORT).show();
-                showAddDoctorDialog();
-            });
         }
+
+        addDoctorCard.setOnClickListener(v -> {
+            Log.d(TAG, "Doctor card clicked!");
+            Toast.makeText(this, R.string.toast_opening_doctor_dialog, Toast.LENGTH_SHORT).show();
+            showAddDoctorDialog();
+        });
     }
 
     @Override
@@ -245,17 +221,11 @@ public class SettingsActivity extends AppCompatActivity {
         loadPatientInfo();
     }
 
-    /**
-     * Get auth token from shared preferences
-     */
     private String getAuthToken() {
         SharedPreferences prefs = getSharedPreferences("EyeNovaPrefs", MODE_PRIVATE);
         return prefs.getString("AUTH_TOKEN", null);
     }
 
-    /**
-     * Clear authentication token
-     */
     private void clearAuthToken() {
         SharedPreferences prefs = getSharedPreferences("EyeNovaPrefs", MODE_PRIVATE);
         SharedPreferences.Editor editor = prefs.edit();

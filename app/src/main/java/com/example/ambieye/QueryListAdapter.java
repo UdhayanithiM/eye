@@ -13,30 +13,36 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.ambieye.api.model.QueryResponse;
-import com.google.android.material.chip.Chip; // <-- IMPORTANT
+import com.google.android.material.chip.Chip;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Objects; // <-- ADD THIS IMPORT
 
-// This is the NEW adapter that replaces RecentQueriesAdapter
 public class QueryListAdapter extends RecyclerView.Adapter<QueryListAdapter.QueryViewHolder> {
 
     private List<QueryResponse> queryList;
     private Context context;
     private DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-    public QueryListAdapter(Context context, List<QueryResponse> queryList) {
+    // --- ADDED THESE 2 FIELDS ---
+    private int localUserId;
+    private String userRole; // "Patient" or "Doctor"
+
+    // --- UPDATED CONSTRUCTOR ---
+    public QueryListAdapter(Context context, List<QueryResponse> queryList, int localUserId, String userRole) {
         this.context = context;
         this.queryList = queryList;
+        this.localUserId = localUserId;
+        this.userRole = userRole;
     }
 
     @NonNull
     @Override
     public QueryViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        // Use the CORRECT layout file from your project
         View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_query, parent, false);
         return new QueryViewHolder(view);
     }
@@ -51,20 +57,15 @@ public class QueryListAdapter extends RecyclerView.Adapter<QueryListAdapter.Quer
         // 2. Set Status and Color
         holder.tvStatus.setText(query.getStatus());
         if ("Pending".equalsIgnoreCase(query.getStatus())) {
-            // Set to Pending style (e.g., Orange)
-            // Assumes you have a @style/Widget.Ambieye.Chip.Status.Warning
             holder.tvStatus.setChipBackgroundColorResource(R.color.state_warning_container);
             holder.tvStatus.setTextColor(ContextCompat.getColor(context, R.color.state_warning));
         } else {
-            // Set to Answered style (e.g., Green)
-            // Assumes you have a @style/Widget.Ambieye.Chip.Status.Success
             holder.tvStatus.setChipBackgroundColorResource(R.color.state_success_container);
             holder.tvStatus.setTextColor(ContextCompat.getColor(context, R.color.state_success));
         }
 
         // 3. Format and Set Date
         try {
-            // Parse the ISO 8601 date string from the server
             Instant instant = Instant.parse(query.getDateCreated());
             LocalDate localDate = instant.atZone(ZoneId.systemDefault()).toLocalDate();
             holder.tvDate.setText(localDate.format(outputFormatter));
@@ -72,18 +73,24 @@ public class QueryListAdapter extends RecyclerView.Adapter<QueryListAdapter.Quer
             holder.tvDate.setText("Invalid Date");
         }
 
-        // 4. Set Doctor/Patient Name
-        // TODO: This part needs your UserEntity to get the name from the ID
-        // For now, we'll just show the ID
-        holder.tvDoctorName.setText("Doctor ID: " + query.getDoctorId());
+        // 4. --- UPDATED LOGIC TO SHOW CORRECT NAME ---
+        // This will show "Patient ID: ..." for doctors, and "Doctor ID: ..." for patients
+        if (Objects.equals(userRole, "Doctor")) {
+            holder.tvDoctorName.setText("Patient ID: " + query.getPatientId());
+            // TODO: In the future, you can use this ID to look up the patient's name
+        } else {
+            holder.tvDoctorName.setText("Doctor ID: " + query.getDoctorId());
+        }
 
-
-        // 5. Set Click Listener to open the chat
+        // 5. --- ADDED CLICK LISTENER ---
         holder.itemView.setOnClickListener(v -> {
-            // TODO: Create a new 'QueryChatActivity.java'
-            // Intent intent = new Intent(context, QueryChatActivity.class);
-            // intent.putExtra("QUERY_ID", query.getId());
-            // context.startActivity(intent);
+            // Open the new QueryChatActivity
+            Intent intent = new Intent(context, QueryChatActivity.class);
+            // Pass the ID of the query thread
+            intent.putExtra("QUERY_ID", query.getId());
+            // Pass the ID of the user opening the chat
+            intent.putExtra("LOCAL_USER_ID", localUserId);
+            context.startActivity(intent);
         });
     }
 
@@ -92,7 +99,6 @@ public class QueryListAdapter extends RecyclerView.Adapter<QueryListAdapter.Quer
         return queryList.size();
     }
 
-    // This ViewHolder matches item_query.xml
     static class QueryViewHolder extends RecyclerView.ViewHolder {
         Chip tvStatus;
         TextView tvDate;
