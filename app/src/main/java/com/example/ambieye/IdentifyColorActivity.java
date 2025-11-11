@@ -1,6 +1,6 @@
 package com.example.ambieye;
 
-import android.app.AlertDialog;
+import android.app.AlertDialog; // <-- 1. REMOVE THIS
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.os.Handler;
@@ -11,7 +11,8 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+// import androidx.appcompat.app.AppCompatActivity; // <-- 2. REMOVE THIS
+import com.example.ambieye.BaseGameActivity; // <-- 3. ADD THIS
 import androidx.appcompat.widget.Toolbar;
 
 import java.util.ArrayList;
@@ -20,7 +21,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class IdentifyColorActivity extends AppCompatActivity implements View.OnClickListener {
+// --- 4. EXTEND BaseGameActivity ---
+public class IdentifyColorActivity extends BaseGameActivity implements View.OnClickListener {
 
     private TextView scoreTextView, timerTextView;
     private ImageView objectImageView;
@@ -33,9 +35,14 @@ public class IdentifyColorActivity extends AppCompatActivity implements View.OnC
 
     private CountDownTimer timer;
 
+    // --- 5. ADD FIELDS FOR ACCURACY ---
+    private int totalClicks = 0;
+    private int correctClicks = 0;
+    // --- END ADD ---
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+        super.onCreate(savedInstanceState); // --- 6. This now calls BaseGameActivity.onCreate()
         setContentView(R.layout.activity_identify_color);
 
         Toolbar toolbar = findViewById(R.id.toolbar);
@@ -74,6 +81,7 @@ public class IdentifyColorActivity extends AppCompatActivity implements View.OnC
     }
 
     private void startTimer() {
+        // BaseGameActivity.startTime was set in super.onCreate()
         timer = new CountDownTimer(60000, 1000) {
             public void onTick(long millisUntilFinished) {
                 timerTextView.setText("Time: " + millisUntilFinished / 1000 + "s");
@@ -88,7 +96,7 @@ public class IdentifyColorActivity extends AppCompatActivity implements View.OnC
 
     private void startNewRound() {
         if (currentRound >= colorNameList.size()) {
-            endGame();
+            endGame(); // All rounds finished
             return;
         }
 
@@ -117,31 +125,41 @@ public class IdentifyColorActivity extends AppCompatActivity implements View.OnC
 
     @Override
     public void onClick(View v) {
+        totalClicks++; // --- 7. TRACK EVERY CLICK ---
+
         Button selectedButton = (Button) v;
         String selectedColorName = selectedButton.getText().toString();
         String correctColorName = colorNameList.get(currentRound);
 
         if (selectedColorName.equals(correctColorName)) {
+            // --- CORRECT CLICK ---
+            correctClicks++; // --- 8. TRACK CORRECT CLICK ---
             score++;
             scoreTextView.setText("Score: " + score);
-            currentRound++;
-            new Handler().postDelayed(this::startNewRound, 500);
+            Toast.makeText(this, "Correct!", Toast.LENGTH_SHORT).show(); // Added positive feedback
         } else {
+            // --- WRONG CLICK ---
             Toast.makeText(this, "Wrong!", Toast.LENGTH_SHORT).show();
-            currentRound++;
-            new Handler().postDelayed(this::startNewRound, 500);
         }
+
+        // Move to next round regardless of answer
+        currentRound++;
+        new Handler().postDelayed(this::startNewRound, 500);
     }
 
+    // --- 9. THIS IS THE FINAL FIX ---
     private void endGame() {
-        timer.cancel();
-        new AlertDialog.Builder(this)
-            .setTitle("Game Over!")
-            .setMessage("Your score: " + score)
-            .setPositiveButton("OK", (dialog, which) -> finish())
-            .setCancelable(false)
-            .show();
+        if (timer != null) {
+            timer.cancel();
+        }
+
+        // Calculate accuracy
+        float accuracy = (totalClicks == 0) ? 0 : ((float) correctClicks / totalClicks) * 100;
+
+        // Call the method from BaseGameActivity to save and show dialog
+        showEndGameDialog(score, accuracy);
     }
+    // --- END OF FIX ---
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {

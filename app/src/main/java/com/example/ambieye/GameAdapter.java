@@ -6,7 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.ImageView;
+// import android.widget.ImageView; // No longer needed
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -37,8 +37,7 @@ public class GameAdapter extends RecyclerView.Adapter<GameAdapter.GameViewHolder
         holder.gameTitle.setText(game.title);
         holder.gameDescription.setText(game.description);
 
-        // In a real app, you would set the image based on the game
-        // holder.gameIcon.setImageResource(R.drawable.ic_game1);
+        // All references to gameIcon have been removed
 
         holder.playBtn.setOnClickListener(v -> {
             Intent intent = new Intent(context, game.activityClass);
@@ -52,13 +51,13 @@ public class GameAdapter extends RecyclerView.Adapter<GameAdapter.GameViewHolder
     }
 
     static class GameViewHolder extends RecyclerView.ViewHolder {
-        ImageView gameIcon;
+        // ImageView gameIcon; // Removed
         TextView gameTitle, gameDescription;
         Button playBtn;
 
         public GameViewHolder(@NonNull View itemView) {
             super(itemView);
-            gameIcon = itemView.findViewById(R.id.gameIcon);
+            // gameIcon = itemView.findViewById(R.id.gameIcon); // Removed
             gameTitle = itemView.findViewById(R.id.gameTitle);
             gameDescription = itemView.findViewById(R.id.gameDescription);
             playBtn = itemView.findViewById(R.id.playBtn);

@@ -1,12 +1,15 @@
 package com.example.ambieye;
 
 import android.app.AlertDialog;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.os.Handler;
+import android.view.Gravity;
 import android.view.MenuItem;
 import android.view.View;
-import android.widget.Button;
+// import android.widget.Button; // No longer using Button
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -26,12 +29,15 @@ public class MatchTheFollowingActivity extends AppCompatActivity {
     private LinearLayout column1, column2;
 
     private int score = 0;
-    private Button selectedButton = null;
+    private View selectedView = null; // This will be the layout (image + text)
     private int matchedPairs = 0;
 
     private Map<String, String> pairs;
     private List<String> column1Items;
     private List<String> column2Items;
+
+    // This map will hold the drawable for each name
+    private Map<String, Integer> itemImages;
 
     private CountDownTimer timer;
 
@@ -57,15 +63,24 @@ public class MatchTheFollowingActivity extends AppCompatActivity {
         startTimer();
     }
 
+    // --- THIS IS THE CORRECTED METHOD ---
+    // It now uses names and images that are in your 'drawable' folder
     private void initializeGameData() {
         pairs = new HashMap<>();
-        pairs.put("5", "5");
-        pairs.put("B", "B");
-        pairs.put("Cat", "Cat");
-        pairs.put("Sun", "Sun");
-        pairs.put("Apple", "Apple");
+        pairs.put("Heart", "Heart");
+        pairs.put("Star", "Star");
+        pairs.put("Music", "Music");
+        pairs.put("Bell", "Bell");
+        pairs.put("Circle", "Circle");
 
+        itemImages = new HashMap<>();
+        itemImages.put("Heart", R.drawable.ic_heart);
+        itemImages.put("Star", R.drawable.ic_star);
+        itemImages.put("Music", R.drawable.ic_music_note);
+        itemImages.put("Bell", R.drawable.ic_bell);
+        itemImages.put("Circle", R.drawable.ic_circle);
     }
+    // --- END OF FIX ---
 
     private void startTimer() {
         timer = new CountDownTimer(60000, 1000) {
@@ -83,7 +98,7 @@ public class MatchTheFollowingActivity extends AppCompatActivity {
     private void startNewRound() {
         column1.removeAllViews();
         column2.removeAllViews();
-        selectedButton = null;
+        selectedView = null;
         matchedPairs = 0;
 
         column1Items = new ArrayList<>(pairs.keySet());
@@ -93,44 +108,86 @@ public class MatchTheFollowingActivity extends AppCompatActivity {
         Collections.shuffle(column2Items);
 
         for (String item : column1Items) {
-            addButtonToLayout(column1, item);
+            addItemToLayout(column1, item);
         }
         for (String item : column2Items) {
-            addButtonToLayout(column2, item);
+            addItemToLayout(column2, item);
         }
     }
 
-    private void addButtonToLayout(LinearLayout layout, String text) {
-        Button button = new Button(this);
-        button.setText(text);
-        button.setOnClickListener(this::onButtonClick);
-        layout.addView(button);
+    private void addItemToLayout(LinearLayout columnLayout, String text) {
+        // Create a vertical LinearLayout to hold the image and text
+        LinearLayout itemLayout = new LinearLayout(this);
+        itemLayout.setOrientation(LinearLayout.VERTICAL);
+        itemLayout.setGravity(Gravity.CENTER_HORIZONTAL);
+        itemLayout.setPadding(8, 16, 8, 16);
+
+        // --- Create the ImageView ---
+        ImageView imageView = new ImageView(this);
+        Integer imageRes = itemImages.get(text);
+        if (imageRes != null) {
+            imageView.setImageResource(imageRes);
+        } else {
+            imageView.setImageResource(R.drawable.ic_game_placeholder); // Default image
+        }
+        // Set image size
+        LinearLayout.LayoutParams imageParams = new LinearLayout.LayoutParams(150, 150);
+        imageView.setLayoutParams(imageParams);
+        itemLayout.addView(imageView); // Add image to layout
+
+        // --- Create the TextView ---
+        TextView textView = new TextView(this);
+        textView.setText(text);
+        textView.setGravity(Gravity.CENTER);
+        textView.setPadding(0, 8, 0, 0);
+        itemLayout.addView(textView); // Add text to layout
+
+        // --- Important: Set the text as a TAG on the layout ---
+        itemLayout.setTag(text);
+
+        // Set the click listener
+        itemLayout.setOnClickListener(this::onItemClick);
+
+        // Add the new item to the main column
+        columnLayout.addView(itemLayout);
     }
 
-    public void onButtonClick(View view) {
-        Button clickedButton = (Button) view;
-        if (selectedButton == null) {
-            selectedButton = clickedButton;
-            selectedButton.setEnabled(false); // Disable the first selected button
+
+    public void onItemClick(View view) {
+        // The view is the LinearLayout we clicked
+        if (selectedView == null) {
+            // This is the first item clicked
+            selectedView = view;
+            selectedView.setBackgroundColor(Color.LTGRAY); // Highlight selection
         } else {
-            String selectedText1 = selectedButton.getText().toString();
-            String selectedText2 = clickedButton.getText().toString();
+            // This is the second item clicked
+
+            // Get the text from the TAGs
+            String selectedText1 = selectedView.getTag().toString();
+            String selectedText2 = view.getTag().toString();
 
             if (pairs.get(selectedText1) != null && pairs.get(selectedText1).equals(selectedText2)) {
+                // --- MATCH ---
                 score++;
                 matchedPairs++;
                 scoreTextView.setText("Score: " + score);
-                selectedButton.setVisibility(View.INVISIBLE);
-                clickedButton.setVisibility(View.INVISIBLE);
-                selectedButton = null;
+
+                // Hide both items
+                selectedView.setVisibility(View.INVISIBLE);
+                view.setVisibility(View.INVISIBLE);
+
+                selectedView = null; // Reset selection
 
                 if (matchedPairs == pairs.size()) {
+                    Toast.makeText(this, "Round Cleared!", Toast.LENGTH_SHORT).show();
                     new Handler().postDelayed(this::startNewRound, 1000);
                 }
             } else {
+                // --- NO MATCH ---
                 Toast.makeText(this, "Wrong Match!", Toast.LENGTH_SHORT).show();
-                selectedButton.setEnabled(true); // Re-enable the first button on wrong match
-                selectedButton = null;
+                // Remove highlight from the first selection
+                selectedView.setBackgroundColor(Color.TRANSPARENT);
+                selectedView = null; // Reset selection
             }
         }
     }
@@ -138,11 +195,11 @@ public class MatchTheFollowingActivity extends AppCompatActivity {
     private void endGame() {
         timer.cancel();
         new AlertDialog.Builder(this)
-            .setTitle("Game Over!")
-            .setMessage("Your score: " + score)
-            .setPositiveButton("OK", (dialog, which) -> finish())
-            .setCancelable(false)
-            .show();
+                .setTitle("Game Over!")
+                .setMessage("Your score: " + score)
+                .setPositiveButton("OK", (dialog, which) -> finish())
+                .setCancelable(false)
+                .show();
     }
 
     @Override

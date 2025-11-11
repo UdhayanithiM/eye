@@ -1,27 +1,29 @@
 package com.example.ambieye;
 
-import android.app.AlertDialog;
+import android.app.AlertDialog; // <-- 1. REMOVED THIS
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.os.Handler;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.GridLayout;
-import android.widget.ImageView;
+import android.widget.ImageView; // <-- 2. REMOVED THIS (unused)
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+// import androidx.appcompat.app.AppCompatActivity; // <-- 3. REMOVED THIS
+import com.example.ambieye.BaseGameActivity; // <-- 4. ADDED THIS
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class FindTheCharactersActivity extends AppCompatActivity {
+// --- 5. EXTEND BaseGameActivity ---
+public class FindTheCharactersActivity extends BaseGameActivity {
 
     private TextView scoreTextView, timerTextView, instructionTextView;
     private GridLayout charactersGrid;
-    private ImageView backButton;
+    // private ImageView backButton; // <-- 6. REMOVED THIS (unused)
 
     private int score = 0;
     private int currentRound = 0;
@@ -31,9 +33,14 @@ public class FindTheCharactersActivity extends AppCompatActivity {
 
     private CountDownTimer timer;
 
+    // --- 7. ADD FIELDS FOR ACCURACY ---
+    private int totalClicks = 0;
+    private int correctClicks = 0;
+    // --- END ADD ---
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+        super.onCreate(savedInstanceState); // --- 8. This now calls BaseGameActivity.onCreate()
         setContentView(R.layout.activity_find_the_characters);
 
         scoreTextView = findViewById(R.id.scoreTextView);
@@ -41,13 +48,12 @@ public class FindTheCharactersActivity extends AppCompatActivity {
         instructionTextView = findViewById(R.id.instructionTextView);
         charactersGrid = findViewById(R.id.charactersGrid);
 
-
-
         startNewRound();
         startTimer();
     }
 
     private void startTimer() {
+        // BaseGameActivity.startTime was set in super.onCreate()
         timer = new CountDownTimer(30000, 1000) {
             public void onTick(long millisUntilFinished) {
                 timerTextView.setText("Time: " + millisUntilFinished / 1000 + "s");
@@ -62,7 +68,7 @@ public class FindTheCharactersActivity extends AppCompatActivity {
 
     private void startNewRound() {
         if (currentRound >= charactersToFind.length) {
-            endGame();
+            endGame(); // All rounds finished
             return;
         }
 
@@ -74,6 +80,7 @@ public class FindTheCharactersActivity extends AppCompatActivity {
     }
 
     private void generateCharacters() {
+        // Your existing generateCharacters logic is fine.
         List<Character> characters = new ArrayList<>();
         correctCharacterCount = 0;
         for (int i = 0; i < 5; i++) { // Add 5 correct characters
@@ -109,34 +116,44 @@ public class FindTheCharactersActivity extends AppCompatActivity {
     }
 
     public void onCharacterClicked(View view) {
+        totalClicks++; // --- 9. TRACK EVERY CLICK ---
+
         TextView clickedChar = (TextView) view;
         if (clickedChar.getText().charAt(0) == correctCharacter) {
+            // --- CORRECT CLICK ---
+            correctClicks++; // --- 10. TRACK CORRECT CLICK ---
             score++;
             scoreTextView.setText("Score: " + score);
             clickedChar.setVisibility(View.INVISIBLE);
             correctCharacterCount--;
             checkIfRoundOver();
         } else {
-            // Optional: Penalize for wrong clicks
+            // --- WRONG CLICK ---
+            Toast.makeText(this, "Wrong!", Toast.LENGTH_SHORT).show();
         }
     }
 
     private void checkIfRoundOver() {
         if (correctCharacterCount == 0) {
             currentRound++;
+            Toast.makeText(this, "Round Cleared!", Toast.LENGTH_SHORT).show();
             new Handler().postDelayed(this::startNewRound, 1000); // 1-second delay
         }
     }
 
+    // --- 11. THIS IS THE FINAL FIX ---
     private void endGame() {
-        timer.cancel();
-        new AlertDialog.Builder(this)
-            .setTitle("Game Over!")
-            .setMessage("Your score: " + score)
-            .setPositiveButton("OK", (dialog, which) -> finish())
-            .setCancelable(false)
-            .show();
+        if (timer != null) {
+            timer.cancel();
+        }
+
+        // Calculate accuracy
+        float accuracy = (totalClicks == 0) ? 0 : ((float) correctClicks / totalClicks) * 100;
+
+        // Call the method from BaseGameActivity to save and show dialog
+        showEndGameDialog(score, accuracy);
     }
+    // --- END OF FIX ---
 
     @Override
     protected void onDestroy() {

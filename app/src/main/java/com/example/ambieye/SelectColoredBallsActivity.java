@@ -9,16 +9,18 @@ import android.view.View;
 import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
-import androidx.appcompat.app.AppCompatActivity;
+import android.widget.Toast; // <-- 1. ADD THIS IMPORT
 
-// --- FIX 1: Import the correct MaterialToolbar ---
+// import androidx.appcompat.app.AppCompatActivity; // <-- 2. REMOVE THIS
+import com.example.ambieye.BaseGameActivity; // <-- 3. ADD THIS IMPORT
 import com.google.android.material.appbar.MaterialToolbar;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class SelectColoredBallsActivity extends AppCompatActivity {
+// --- 4. EXTEND BaseGameActivity ---
+public class SelectColoredBallsActivity extends BaseGameActivity {
 
     private TextView scoreTextView, timerTextView, instructionTextView;
     private GridLayout ballsGrid;
@@ -31,17 +33,20 @@ public class SelectColoredBallsActivity extends AppCompatActivity {
 
     private CountDownTimer timer;
 
+    // --- 5. ADD FIELDS FOR ACCURACY ---
+    private int totalClicks = 0;
+    private int correctClicks = 0;
+    // --- END ADD ---
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+        super.onCreate(savedInstanceState); // --- 6. This now calls BaseGameActivity.onCreate()
         setContentView(R.layout.activity_select_colored_balls);
 
-        // --- FIX 2: Use the MaterialToolbar from the XML ---
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            // The title is already set in your XML (app:title), so we don't need to set it here.
         }
 
         scoreTextView = findViewById(R.id.scoreTextView);
@@ -54,6 +59,7 @@ public class SelectColoredBallsActivity extends AppCompatActivity {
     }
 
     private void startTimer() {
+        // BaseGameActivity.startTime was set in super.onCreate()
         timer = new CountDownTimer(60000, 1000) {
             public void onTick(long millisUntilFinished) {
                 timerTextView.setText("Time: " + millisUntilFinished / 1000 + "s");
@@ -68,7 +74,7 @@ public class SelectColoredBallsActivity extends AppCompatActivity {
 
     private void startNewRound() {
         if (currentRound >= colorsToFind.length) {
-            endGame();
+            endGame(); // All rounds finished
             return;
         }
 
@@ -80,8 +86,8 @@ public class SelectColoredBallsActivity extends AppCompatActivity {
         generateBalls();
     }
 
-    // --- FIX 3: THIS IS THE ALIGNMENT FIX ---
     private void generateBalls() {
+        // Your existing generateBalls logic is correct for alignment.
         List<Integer> balls = new ArrayList<>();
         for (int i = 0; i < 5; i++) { // Add 5 correct balls
             balls.add(correctColor);
@@ -93,51 +99,44 @@ public class SelectColoredBallsActivity extends AppCompatActivity {
             } while (randomColor == correctColor);
             balls.add(randomColor);
         }
-
         Collections.shuffle(balls);
-
-        // We use a counter to assign rows and columns
         for (int i = 0; i < balls.size(); i++) {
             int ballColor = balls.get(i);
-
             ImageView ball = new ImageView(this);
             ball.setImageResource(ballColor);
             ball.setOnClickListener(this::onBallClicked);
-            ball.setPadding(8, 8, 8, 8); // Add some padding
-
-            // --- THIS IS THE KEY LOGIC ---
-            // Calculate row and column
+            ball.setPadding(8, 8, 8, 8);
             int row = i / ballsGrid.getColumnCount();
             int col = i % ballsGrid.getColumnCount();
-
-            // Create layout params that use weights (1f)
-            // This tells the grid to divide all space equally.
             GridLayout.LayoutParams params = new GridLayout.LayoutParams();
-            params.width = 0;  // Use 0dp for width to let weight take over
-            params.height = 0; // Use 0dp for height
+            params.width = 0;
+            params.height = 0;
             params.columnSpec = GridLayout.spec(col, 1f);
             params.rowSpec = GridLayout.spec(row, 1f);
-
-            // Set margins (your XML usesDefaultMargins, but this is more explicit)
             int margin = 8;
             params.setMargins(margin, margin, margin, margin);
-
             ball.setLayoutParams(params);
             ballsGrid.addView(ball);
         }
     }
-    // --- END OF FIX ---
 
 
     public void onBallClicked(View view) {
         ImageView clickedBall = (ImageView) view;
 
+        totalClicks++; // --- 7. TRACK EVERY CLICK ---
+
         // Use getDrawable().getConstantState() for reliable comparison
         if (clickedBall.getDrawable().getConstantState() == getResources().getDrawable(correctColor, getTheme()).getConstantState()) {
+            // --- CORRECT CLICK ---
+            correctClicks++; // --- 8. TRACK CORRECT CLICK ---
             score++;
             scoreTextView.setText("Score: " + score);
             clickedBall.setVisibility(View.INVISIBLE);
             checkIfRoundOver();
+        } else {
+            // --- WRONG CLICK ---
+            Toast.makeText(this, "Wrong!", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -154,19 +153,25 @@ public class SelectColoredBallsActivity extends AppCompatActivity {
 
         if (allFound) {
             currentRound++;
+            Toast.makeText(this, "Round Cleared!", Toast.LENGTH_SHORT).show();
             new Handler().postDelayed(this::startNewRound, 1000);
         }
     }
 
+    // --- 9. THIS IS THE FINAL FIX ---
     private void endGame() {
-        timer.cancel();
-        new AlertDialog.Builder(this)
-                .setTitle("Game Over!")
-                .setMessage("Your score: " + score)
-                .setPositiveButton("OK", (dialog, which) -> finish())
-                .setCancelable(false)
-                .show();
+        if (timer != null) {
+            timer.cancel();
+        }
+
+        // Calculate accuracy
+        float accuracy = (totalClicks == 0) ? 0 : ((float) correctClicks / totalClicks) * 100;
+
+        // Call the method from BaseGameActivity to save and show dialog
+        // This one line replaces your old AlertDialog code
+        showEndGameDialog(score, accuracy);
     }
+    // --- END OF FIX ---
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {

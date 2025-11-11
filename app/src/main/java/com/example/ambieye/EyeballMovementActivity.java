@@ -1,7 +1,7 @@
 package com.example.ambieye;
 
 import android.animation.ValueAnimator;
-import android.app.AlertDialog;
+import android.app.AlertDialog; // <-- 1. REMOVED THIS
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.view.MenuItem;
@@ -10,10 +10,12 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
+// import androidx.appcompat.app.AppCompatActivity; // <-- 2. REMOVED THIS
+import com.example.ambieye.BaseGameActivity; // <-- 3. ADDED THIS
 import androidx.appcompat.widget.Toolbar;
 
-public class EyeballMovementActivity extends AppCompatActivity {
+// --- 4. EXTEND BaseGameActivity ---
+public class EyeballMovementActivity extends BaseGameActivity {
 
     private TextView timerTextView, scoreTextView;
     private ImageView ball;
@@ -24,7 +26,7 @@ public class EyeballMovementActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+        super.onCreate(savedInstanceState); // --- 5. This now calls BaseGameActivity.onCreate()
         setContentView(R.layout.activity_eyeball_movement);
 
         Toolbar toolbar = findViewById(R.id.toolbar);
@@ -44,24 +46,24 @@ public class EyeballMovementActivity extends AppCompatActivity {
     }
 
     private void startTimer() {
+        // BaseGameActivity.startTime was set in super.onCreate()
         timer = new CountDownTimer(60000, 1000) {
             public void onTick(long millisUntilFinished) {
                 timerTextView.setText("Time: " + millisUntilFinished / 1000 + "s");
-                score++;
+                score++; // Score is based on time survived
                 scoreTextView.setText("Score: " + score);
             }
 
             public void onFinish() {
                 timerTextView.setText("Time: 0s");
-                if (animator != null) {
-                    animator.cancel();
-                }
+                // The animator and timer will be cancelled in endGame()
                 endGame();
             }
         }.start();
     }
 
     private void startAnimation() {
+        // Your animation code is perfectly fine.
         animationCanvas.post(() -> {
             int canvasWidth = animationCanvas.getWidth();
             int canvasHeight = animationCanvas.getHeight();
@@ -86,14 +88,22 @@ public class EyeballMovementActivity extends AppCompatActivity {
         });
     }
 
+    // --- 6. THIS IS THE FINAL FIX ---
     private void endGame() {
-        new AlertDialog.Builder(this)
-            .setTitle("Game Over!")
-            .setMessage("Your score: " + score)
-            .setPositiveButton("OK", (dialog, which) -> finish())
-            .setCancelable(false)
-            .show();
+        if (timer != null) {
+            timer.cancel();
+        }
+        if (animator != null) {
+            animator.cancel();
+        }
+
+        // This is a passive game, so accuracy is 100%
+        float accuracy = 100.0f;
+
+        // Call the method from BaseGameActivity to save and show dialog
+        showEndGameDialog(score, accuracy);
     }
+    // --- END OF FIX ---
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {

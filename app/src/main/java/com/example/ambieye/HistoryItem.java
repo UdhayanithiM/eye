@@ -1,10 +1,12 @@
 package com.example.ambieye;
 
 public class HistoryItem {
-    private String dateNumber, dateMonth, gameName, gameTime, gameScore;
-    private int accuracy;
+    private String dateNumber, dateMonth, gameName, gameTime;
+    private int gameScore; // <-- 1. CHANGED from String to int
+    private float accuracy; // <-- 2. CHANGED from int to float
 
-    public HistoryItem(String dateNumber, String dateMonth, String gameName, String gameTime, String gameScore, int accuracy) {
+    // 3. UPDATED CONSTRUCTOR
+    public HistoryItem(String dateNumber, String dateMonth, String gameName, String gameTime, int gameScore, float accuracy) {
         this.dateNumber = dateNumber;
         this.dateMonth = dateMonth;
         this.gameName = gameName;
@@ -29,11 +31,11 @@ public class HistoryItem {
         return gameTime;
     }
 
-    public String getGameScore() {
+    public int getGameScore() { // <-- 4. CHANGED
         return gameScore;
     }
 
-    public int getAccuracy() {
+    public float getAccuracy() { // <-- 5. CHANGED
         return accuracy;
     }
 }

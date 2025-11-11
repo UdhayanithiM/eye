@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
+import java.util.Locale; // <-- 1. ADD THIS IMPORT
 
 public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.HistoryViewHolder> {
 
@@ -33,15 +34,26 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.HistoryV
         holder.tvDateMonth.setText(item.getDateMonth());
         holder.tvGameName.setText(item.getGameName());
         holder.tvGameTime.setText(item.getGameTime());
-        holder.tvGameScore.setText("Score: " + item.getGameScore());
-        holder.tvAccuracy.setText("Accuracy: " + item.getAccuracy() + "%");
-        holder.accuracyProgressBar.setProgress(item.getAccuracy());
+        holder.tvGameScore.setText("Score: " + item.getGameScore()); // This works fine
+
+        // --- 2. UPDATED THESE LINES ---
+        holder.tvAccuracy.setText(String.format(Locale.getDefault(), "Accuracy: %.0f%%", item.getAccuracy()));
+        holder.accuracyProgressBar.setProgress((int) item.getAccuracy()); // Cast float to int
+        // --- END OF UPDATE ---
     }
 
     @Override
     public int getItemCount() {
         return historyItemList.size();
     }
+
+    // --- 3. ADD THIS HELPER METHOD ---
+    public void updateData(List<HistoryItem> newList) {
+        this.historyItemList.clear();
+        this.historyItemList.addAll(newList);
+        notifyDataSetChanged();
+    }
+    // --- END OF ADD ---
 
     public static class HistoryViewHolder extends RecyclerView.ViewHolder {
         TextView tvDateNumber, tvDateMonth, tvGameName, tvGameTime, tvGameScore, tvAccuracy;

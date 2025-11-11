@@ -74,10 +74,14 @@ public class DashboardActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        // --- THIS IS THE FIX ---
         cardProgress.setOnClickListener(v -> {
             Intent intent = new Intent(DashboardActivity.this, ProgressActivity.class);
+            // We must send the user ID to the next screen
+            intent.putExtra("LOCAL_USER_ID", localUserId);
             startActivity(intent);
         });
+        // --- END OF FIX ---
 
         cardReminders.setOnClickListener(v -> {
             Intent intent = new Intent(DashboardActivity.this, ReminderActivity.class);
@@ -89,19 +93,21 @@ public class DashboardActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        // --- THIS IS THE FIX ---
         cardQueries.setOnClickListener(v -> {
             Intent intent = new Intent(DashboardActivity.this, QueriesActivity.class);
             // We must send the user ID to the next screen
             intent.putExtra("LOCAL_USER_ID", localUserId);
             startActivity(intent);
         });
-        // --- END OF FIX ---
 
+        // --- THIS IS THE FIX ---
         cardHistory.setOnClickListener(v -> {
             Intent intent = new Intent(DashboardActivity.this, HistoryActivity.class);
+            // We must send the user ID to the next screen
+            intent.putExtra("LOCAL_USER_ID", localUserId);
             startActivity(intent);
         });
+        // --- END OF FIX ---
     }
 
     private void loadPatientInfo() {

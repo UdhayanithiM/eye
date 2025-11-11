@@ -5,11 +5,12 @@ import android.os.CountDownTimer;
 import android.os.Handler;
 import android.view.View;
 import android.widget.Button;
-import android.widget.ImageView;
+// import android.widget.ImageView; // This was unused
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+// import androidx.appcompat.app.AppCompatActivity; // <-- 1. REMOVE THIS
+import com.example.ambieye.BaseGameActivity; // <-- 2. ADD THIS
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -17,11 +18,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class MatchObjectActivity extends AppCompatActivity implements View.OnClickListener {
+// --- 3. EXTEND BaseGameActivity ---
+public class MatchObjectActivity extends BaseGameActivity implements View.OnClickListener {
 
     private TextView scoreTextView, timerTextView, objectTextView;
     private Button choice1, choice2, choice3, choice4;
-    private ImageView backButton;
+    // private ImageView backButton; // This was unused
 
     private int score = 0;
     private int currentRound = 0;
@@ -30,9 +32,14 @@ public class MatchObjectActivity extends AppCompatActivity implements View.OnCli
 
     private CountDownTimer timer;
 
+    // --- 4. ADD FIELDS FOR ACCURACY ---
+    private int totalClicks = 0;
+    private int correctClicks = 0;
+    // --- END ADD ---
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+        super.onCreate(savedInstanceState); // --- 5. This now calls BaseGameActivity.onCreate()
         setContentView(R.layout.activity_match_object);
 
         scoreTextView = findViewById(R.id.scoreTextView);
@@ -67,6 +74,7 @@ public class MatchObjectActivity extends AppCompatActivity implements View.OnCli
     }
 
     private void startTimer() {
+        // BaseGameActivity.startTime was set in super.onCreate()
         timer = new CountDownTimer(30000, 1000) {
             public void onTick(long millisUntilFinished) {
                 timerTextView.setText("Time: " + millisUntilFinished / 1000 + "s");
@@ -81,7 +89,7 @@ public class MatchObjectActivity extends AppCompatActivity implements View.OnCli
 
     private void startNewRound() {
         if (currentRound >= objectList.size()) {
-            endGame();
+            endGame(); // All rounds finished
             return;
         }
 
@@ -109,29 +117,42 @@ public class MatchObjectActivity extends AppCompatActivity implements View.OnCli
 
     @Override
     public void onClick(View v) {
+        totalClicks++; // --- 6. TRACK EVERY CLICK ---
+
         Button selectedButton = (Button) v;
         char selectedLetter = selectedButton.getText().charAt(0);
         String currentObject = objectList.get(currentRound);
         char correctLetter = objectMap.get(currentObject);
 
         if (selectedLetter == correctLetter) {
+            // --- CORRECT CLICK ---
+            correctClicks++; // --- 7. TRACK CORRECT CLICK ---
             score++;
             scoreTextView.setText("Score: " + score);
-            currentRound++;
-            new Handler().postDelayed(this::startNewRound, 500);
+            Toast.makeText(this, "Correct!", Toast.LENGTH_SHORT).show(); // Added positive feedback
         } else {
-            // Optional: Penalize for wrong clicks or show feedback
+            // --- WRONG CLICK ---
             Toast.makeText(this, "Wrong!", Toast.LENGTH_SHORT).show();
-            currentRound++;
-            new Handler().postDelayed(this::startNewRound, 500);
         }
+
+        // Move to the next round regardless of the answer
+        currentRound++;
+        new Handler().postDelayed(this::startNewRound, 500);
     }
 
+    // --- 8. THIS IS THE FINAL FIX ---
     private void endGame() {
-        timer.cancel();
-        Toast.makeText(this, "Game Over! Your score: " + score, Toast.LENGTH_LONG).show();
-        new Handler().postDelayed(() -> finish(), 3000);
+        if (timer != null) {
+            timer.cancel();
+        }
+
+        // Calculate accuracy
+        float accuracy = (totalClicks == 0) ? 0 : ((float) correctClicks / totalClicks) * 100;
+
+        // Call the method from BaseGameActivity to save and show dialog
+        showEndGameDialog(score, accuracy);
     }
+    // --- END OF FIX ---
 
     @Override
     protected void onDestroy() {

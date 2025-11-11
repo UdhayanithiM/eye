@@ -59,6 +59,13 @@ public class GameIntroActivity extends AppCompatActivity {
             try {
                 Class<?> gameActivityClass = Class.forName(gameActivityName);
                 Intent gameIntent = new Intent(GameIntroActivity.this, gameActivityClass);
+
+                // --- THIS IS THE FIX ---
+                // We MUST pass the game title to the activity
+                // so BaseGameActivity knows what name to save.
+                gameIntent.putExtra("GAME_TITLE", title);
+                // --- END OF FIX ---
+
                 startActivity(gameIntent);
             } catch (ClassNotFoundException e) {
                 e.printStackTrace();

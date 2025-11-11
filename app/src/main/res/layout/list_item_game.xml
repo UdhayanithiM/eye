@@ -15,14 +15,6 @@
         android:orientation="vertical"
         android:padding="@dimen/spacing_large">
 
-        <ImageView
-            android:id="@+id/gameIcon"
-            android:layout_width="match_parent"
-            android:layout_height="100dp"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_game_placeholder"
-            android:contentDescription="@null" />
-
         <TextView
             android:id="@+id/gameTitle"
             android:layout_width="wrap_content"
@@ -30,7 +22,6 @@
             android:textSize="@dimen/text_size_title"
             android:textColor="@color/text_primary"
             android:textStyle="bold"
-            android:layout_marginTop="@dimen/spacing_medium"
             tools:text="Game Title" />
 
         <TextView

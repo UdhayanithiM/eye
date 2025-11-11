@@ -1,33 +1,59 @@
 package com.example.ambieye;
 
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar; // <-- THIS IS THE FIX
+import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
-// Import for your other progress bar
+import com.example.ambieye.api.ApiService;
+import com.example.ambieye.api.RetrofitClient;
+import com.example.ambieye.api.model.GameSessionResponse;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class ProgressActivity extends AppCompatActivity {
 
     private LinearLayout layoutTodayGames;
     private TextView tvDate, tvGamesPlayed, tvAvgScore, tvAvgAccuracy, tvOverallProgress;
-    private LinearProgressIndicator progressOverall; // This is the class-level one
+    private LinearProgressIndicator progressOverall;
+
+    // --- ADDED FOR API ---
+    private ApiService apiService;
+    private int localUserId;
+    // --- END ---
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_progress);
+
+        // --- Get User ID ---
+        localUserId = getIntent().getIntExtra("LOCAL_USER_ID", -1);
+        if (localUserId == -1) {
+            Toast.makeText(this, "Error: User ID not found.", Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+
+        // --- Init API ---
+        apiService = RetrofitClient.getApiService();
 
         // Set up the Toolbar for back navigation
         Toolbar toolbar = findViewById(R.id.toolbar);
@@ -49,47 +75,106 @@ public class ProgressActivity extends AppCompatActivity {
         String currentDate = new SimpleDateFormat("EEEE, MMMM d", Locale.getDefault()).format(new Date());
         tvDate.setText(currentDate);
 
-        // Example data
-        int gamesPlayed = 3;
-        int avgScore = 74;
-        int avgAccuracy = 74;
-        int completed = 3;
+        // --- REMOVED HARDCODED DATA ---
+
+        // --- LOAD DATA FROM API ---
+        loadGameData();
+    }
+
+    private String getAuthToken() {
+        SharedPreferences prefs = getSharedPreferences("EyeNovaPrefs", MODE_PRIVATE);
+        return prefs.getString("AUTH_TOKEN", null);
+    }
+
+    private void loadGameData() {
+        String authToken = getAuthToken();
+        if (authToken == null) {
+            Toast.makeText(this, "You are not logged in.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        apiService.getMyGameSessions(authToken).enqueue(new Callback<List<GameSessionResponse>>() {
+            @Override
+            public void onResponse(@NonNull Call<List<GameSessionResponse>> call, @NonNull Response<List<GameSessionResponse>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    List<GameSessionResponse> sessions = response.body();
+                    updateUI(sessions);
+                } else {
+                    Toast.makeText(ProgressActivity.this, "Failed to load progress.", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<List<GameSessionResponse>> call, @NonNull Throwable t) {
+                Toast.makeText(ProgressActivity.this, "Network error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void updateUI(List<GameSessionResponse> sessions) {
+        // Clear any old views
+        layoutTodayGames.removeAllViews();
+
+        if (sessions.isEmpty()) {
+            tvGamesPlayed.setText("0");
+            tvAvgScore.setText("0");
+            tvAvgAccuracy.setText("0%");
+            tvOverallProgress.setText("0 of 12 games completed (0%)");
+            progressOverall.setProgress(0);
+            return;
+        }
+
+        int gamesPlayed = sessions.size();
+        int totalScore = 0;
+        float totalAccuracy = 0;
+
+        // Note: This logic assumes all sessions are "today's" games.
+        // A real app would filter sessions.get(i).getDatePlayed()
+        for (GameSessionResponse session : sessions) {
+            totalScore += session.getScore();
+            totalAccuracy += session.getAccuracy();
+
+            // Add game to the "Today's Games" list
+            addGame(
+                    session.getGameName(),
+                    session.getScore(),
+                    session.getAccuracy(),
+                    String.format(Locale.getDefault(), "%.1f min", session.getDurationSeconds() / 60.0f)
+            );
+        }
+
+        int avgScore = totalScore / gamesPlayed;
+        float avgAccuracy = totalAccuracy / gamesPlayed;
+
+        // Example "totalGames" is 12, you can change this
         int totalGames = 12;
+        int progressPercent = (gamesPlayed * 100) / totalGames;
 
         tvGamesPlayed.setText(String.valueOf(gamesPlayed));
         tvAvgScore.setText(String.valueOf(avgScore));
-        tvAvgAccuracy.setText(avgAccuracy + "%");
-        tvOverallProgress.setText(completed + " of " + totalGames + " games completed (" + (completed * 100 / totalGames) + "%)");
-        progressOverall.setProgress(completed * 100 / totalGames);
-
-        addGame("Follow the ball in anti-clockwise direction", 100, 100, "1.0 min");
-        addGame("Follow the ball in clockwise direction", 100, 100, "1.0 min");
-        addGame("Direction of the target", 22, 100, "0.3 min");
+        tvAvgAccuracy.setText(String.format(Locale.getDefault(), "%.0f%%", avgAccuracy));
+        tvOverallProgress.setText(String.format(Locale.getDefault(), "%d of %d games completed (%d%%)", gamesPlayed, totalGames, progressPercent));
+        progressOverall.setProgress(progressPercent);
     }
 
-    private void addGame(String name, int score, int accuracy, String time) {
+    private void addGame(String name, int score, float accuracy, String time) {
         View gameView = LayoutInflater.from(this).inflate(R.layout.item_game_progress, layoutTodayGames, false);
 
         TextView tvGameName = gameView.findViewById(R.id.tvGameName);
         TextView tvScore = gameView.findViewById(R.id.tvScore);
         TextView tvTime = gameView.findViewById(R.id.tvTime);
         TextView tvAccuracy = gameView.findViewById(R.id.tvAccuracy);
-
-        // This line will now work because you imported ProgressBar
         ProgressBar progressBar = gameView.findViewById(R.id.progressBarGame);
 
         tvGameName.setText(name);
         tvScore.setText("Score: " + score);
         tvTime.setText(time);
-        tvAccuracy.setText(accuracy + "%");
-
-        // This line will also work now
-        progressBar.setProgress(accuracy);
+        tvAccuracy.setText(String.format(Locale.getDefault(), "%.0f%%", accuracy));
+        progressBar.setProgress((int) accuracy); // Cast float to int for progress bar
 
         layoutTodayGames.addView(gameView);
     }
 
-    // Handle the back button click in the Toolbar
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == android.R.id.home) {

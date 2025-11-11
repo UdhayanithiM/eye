@@ -1,7 +1,7 @@
 package com.example.ambieye;
 
 import android.animation.ObjectAnimator;
-import android.app.AlertDialog;
+import android.app.AlertDialog; // <-- 1. REMOVED THIS
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.os.Handler;
@@ -12,14 +12,17 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+// import androidx.appcompat.app.AppCompatActivity; // <-- 2. REMOVED THIS
+import com.example.ambieye.BaseGameActivity; // <-- 3. ADDED THIS
 
 import java.util.Random;
 
-public class DirectionOfTheTargetActivity extends AppCompatActivity implements View.OnClickListener {
+// --- 4. EXTEND BaseGameActivity ---
+public class DirectionOfTheTargetActivity extends BaseGameActivity implements View.OnClickListener {
 
     private TextView scoreTextView, timerTextView;
-    private ImageView backButton, ball;
+    // private ImageView backButton, ball; // <-- 5. REMOVED unused backButton
+    private ImageView ball;
     private FrameLayout animationCanvas;
     private Button upButton, downButton, leftButton, rightButton;
 
@@ -29,9 +32,14 @@ public class DirectionOfTheTargetActivity extends AppCompatActivity implements V
 
     private CountDownTimer timer;
 
+    // --- 6. ADD FIELDS FOR ACCURACY ---
+    private int totalClicks = 0;
+    private int correctClicks = 0;
+    // --- END ADD ---
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+        super.onCreate(savedInstanceState); // --- 7. This now calls BaseGameActivity.onCreate()
         setContentView(R.layout.activity_direction_of_the_target);
 
         scoreTextView = findViewById(R.id.scoreTextView);
@@ -55,6 +63,7 @@ public class DirectionOfTheTargetActivity extends AppCompatActivity implements V
     }
 
     private void startTimer() {
+        // BaseGameActivity.startTime was set in super.onCreate()
         timer = new CountDownTimer(30000, 1000) {
             public void onTick(long millisUntilFinished) {
                 timerTextView.setText("Time: " + millisUntilFinished / 1000 + "s");
@@ -68,6 +77,7 @@ public class DirectionOfTheTargetActivity extends AppCompatActivity implements V
     }
 
     private void startNewRound() {
+        // Your startNewRound logic is perfectly fine.
         ball.setVisibility(View.VISIBLE);
         animationCanvas.post(() -> {
             int canvasWidth = animationCanvas.getWidth();
@@ -100,6 +110,8 @@ public class DirectionOfTheTargetActivity extends AppCompatActivity implements V
 
     @Override
     public void onClick(View v) {
+        totalClicks++; // --- 8. TRACK EVERY CLICK ---
+
         int selectedDirection = -1;
         int vId = v.getId();
         if (vId == R.id.upButton) {
@@ -113,22 +125,30 @@ public class DirectionOfTheTargetActivity extends AppCompatActivity implements V
         }
 
         if (selectedDirection == currentDirection) {
+            // --- CORRECT CLICK ---
+            correctClicks++; // --- 9. TRACK CORRECT CLICK ---
             score++;
             scoreTextView.setText("Score: " + score);
         } else {
+            // --- WRONG CLICK ---
             Toast.makeText(this, "Wrong!", Toast.LENGTH_SHORT).show();
         }
         startNewRound();
     }
 
+    // --- 10. THIS IS THE FINAL FIX ---
     private void endGame() {
-        new AlertDialog.Builder(this)
-            .setTitle("Game Over!")
-            .setMessage("Your score: " + score)
-            .setPositiveButton("OK", (dialog, which) -> finish())
-            .setCancelable(false)
-            .show();
+        if (timer != null) {
+            timer.cancel();
+        }
+
+        // Calculate accuracy
+        float accuracy = (totalClicks == 0) ? 0 : ((float) correctClicks / totalClicks) * 100;
+
+        // Call the method from BaseGameActivity to save and show dialog
+        showEndGameDialog(score, accuracy);
     }
+    // --- END OF FIX ---
 
     @Override
     protected void onDestroy() {

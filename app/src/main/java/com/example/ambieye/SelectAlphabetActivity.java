@@ -1,6 +1,6 @@
 package com.example.ambieye;
 
-import android.app.AlertDialog;
+import android.app.AlertDialog; // <-- 1. REMOVE THIS
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.os.Handler;
@@ -9,16 +9,18 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.GridLayout;
 import android.widget.TextView;
-import android.widget.Toast;
+import android.widget.Toast; // <-- 2. ADD THIS
 
-import androidx.appcompat.app.AppCompatActivity;
+// import androidx.appcompat.app.AppCompatActivity; // <-- 3. REMOVE THIS
+import com.example.ambieye.BaseGameActivity; // <-- 4. ADD THIS
 import androidx.appcompat.widget.Toolbar;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class SelectAlphabetActivity extends AppCompatActivity {
+// --- 5. EXTEND BaseGameActivity ---
+public class SelectAlphabetActivity extends BaseGameActivity {
 
     private TextView scoreTextView, timerTextView, instructionTextView;
     private GridLayout lettersGrid;
@@ -30,9 +32,14 @@ public class SelectAlphabetActivity extends AppCompatActivity {
 
     private CountDownTimer timer;
 
+    // --- 6. ADD FIELDS FOR ACCURACY ---
+    private int totalClicks = 0;
+    private int correctClicks = 0;
+    // --- END ADD ---
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+        super.onCreate(savedInstanceState); // --- 7. This now calls BaseGameActivity.onCreate()
         setContentView(R.layout.activity_select_alphabet);
 
         Toolbar toolbar = findViewById(R.id.toolbar);
@@ -52,6 +59,7 @@ public class SelectAlphabetActivity extends AppCompatActivity {
     }
 
     private void startTimer() {
+        // BaseGameActivity.startTime was set in super.onCreate()
         timer = new CountDownTimer(60000, 1000) {
             public void onTick(long millisUntilFinished) {
                 timerTextView.setText("Time: " + millisUntilFinished / 1000 + "s");
@@ -66,7 +74,7 @@ public class SelectAlphabetActivity extends AppCompatActivity {
 
     private void startNewRound() {
         if (currentRound >= lettersToFind.length) {
-            endGame();
+            endGame(); // All rounds finished
             return;
         }
 
@@ -78,6 +86,7 @@ public class SelectAlphabetActivity extends AppCompatActivity {
     }
 
     private void generateLetters() {
+        // Your existing generateLetters logic is fine.
         List<Character> letters = new ArrayList<>();
         for (int i = 0; i < 5; i++) { // Add 5 correct letters
             letters.add(correctLetter);
@@ -97,7 +106,7 @@ public class SelectAlphabetActivity extends AppCompatActivity {
             letterView.setText(String.valueOf(letter));
             letterView.setTextSize(24);
             letterView.setGravity(Gravity.CENTER);
-            letterView.setTextColor(getResources().getColor(R.color.black));
+            letterView.setTextColor(getResources().getColor(R.color.black)); // Make sure R.color.black exists
             letterView.setOnClickListener(this::onLetterClicked);
 
             GridLayout.LayoutParams params = new GridLayout.LayoutParams();
@@ -113,13 +122,19 @@ public class SelectAlphabetActivity extends AppCompatActivity {
 
     public void onLetterClicked(View view) {
         TextView clickedLetter = (TextView) view;
+
+        totalClicks++; // --- 8. TRACK EVERY CLICK ---
+
         if (clickedLetter.getText().charAt(0) == correctLetter) {
+            // --- CORRECT CLICK ---
+            correctClicks++; // --- 9. TRACK CORRECT CLICK ---
             score++;
             scoreTextView.setText("Score: " + score);
             clickedLetter.setVisibility(View.INVISIBLE);
             checkIfRoundOver();
         } else {
-            // Optional: Penalize for wrong clicks
+            // --- WRONG CLICK ---
+            Toast.makeText(this, "Wrong!", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -135,19 +150,24 @@ public class SelectAlphabetActivity extends AppCompatActivity {
 
         if (allFound) {
             currentRound++;
+            Toast.makeText(this, "Round Cleared!", Toast.LENGTH_SHORT).show();
             new Handler().postDelayed(this::startNewRound, 1000); // 1-second delay
         }
     }
 
+    // --- 10. THIS IS THE FINAL FIX ---
     private void endGame() {
-        timer.cancel();
-        new AlertDialog.Builder(this)
-            .setTitle("Game Over!")
-            .setMessage("Your score: " + score)
-            .setPositiveButton("OK", (dialog, which) -> finish())
-            .setCancelable(false)
-            .show();
+        if (timer != null) {
+            timer.cancel();
+        }
+
+        // Calculate accuracy
+        float accuracy = (totalClicks == 0) ? 0 : ((float) correctClicks / totalClicks) * 100;
+
+        // Call the method from BaseGameActivity to save and show dialog
+        showEndGameDialog(score, accuracy);
     }
+    // --- END OF FIX ---
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
