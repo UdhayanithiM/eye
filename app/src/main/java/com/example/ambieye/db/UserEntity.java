@@ -9,27 +9,33 @@ public class UserEntity {
     @PrimaryKey(autoGenerate = true)
     public int id;
 
-    public String email;
-    public String fullName;
-    public String hashedPassword; // We will store the hash locally
-    public String role; // "Patient" or "Doctor"
+    // Server sync mapping
+    public Integer serverId = null;
 
-    // --- RENAMED FOR CONSISTENCY ---
-    public String doctor_id_code; // For doctors (was doctorIdCode)
-    public Integer linkedDoctorId; // For patients
+    // Login & account info
+      // <-- ADDED (your EditProfileActivity expects this)
+    public String email = "";
+    public String fullName = "";
+    public String role = "";
+    public String doctor_id_code = "";
+    public Integer linkedDoctorId = null;
 
-    public String age; // From your original file
-    public String gender; // From your original file
+    public boolean isSynced = false;
 
-    // This links to the server's ID
-    public Integer serverId;
+    // Personal details
+    public String age = "";
+    public String gender = "";
+    public String dob = "";
+    public String fatherName = "";
+    public String motherName = "";
+    public String address = "";
 
-    public boolean isSynced; // Important for offline sync
+    // Security questions
+    public String securityQuestion1 = "";
+    public String securityAnswer1 = "";
+    public String securityQuestion2 = "";
+    public String securityAnswer2 = "";
 
-    // --- ADD FIELDS FOR SECURITY QUESTIONS ---
-    public String securityQuestion1;
-    public String securityAnswer1;
-    public String securityQuestion2;
-    public String securityAnswer2;
-    // --- END OF ADD ---
+    // Profile image (URI stored as string)
+    public String profileImageUri = "";
 }

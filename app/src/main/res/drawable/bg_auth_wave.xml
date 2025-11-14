@@ -1,13 +1,9 @@
-<?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <item android:drawable="@color/brand_primary" />
-
-    <item>
-        <shape android:shape="rectangle">
-            <path
-                android:fillColor="@color/app_background"
-                android:pathData="M0,200 C300,300 400,100 1000,250 V1000 H0 Z" />
-        </shape>
-    </item>
-</layer-list>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="1080dp"
+    android:height="480dp"
+    android:viewportWidth="1080"
+    android:viewportHeight="480">
+    <path
+        android:fillColor="#7C4DFF"
+        android:pathData="M0,0h1080v280c-180,120 -380,-40 -540,20C380,340 180,500 0,340z" />
+</vector>

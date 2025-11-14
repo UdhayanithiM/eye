@@ -36,10 +36,10 @@ public class PatientListActivity extends AppCompatActivity {
     private PatientListAdapter adapter;
     private AppDatabase db;
     private ExecutorService executor;
-    private ApiService apiService; // <-- ADD
-    private int doctorLocalId; // <-- ADD
-    private RecyclerView patientRecyclerView; // <-- ADD
-    // private ProgressBar progressBar; // TODO: Add a ProgressBar to your XML
+    private ApiService apiService;
+    private int doctorLocalId;
+    private RecyclerView patientRecyclerView;
+    private ProgressBar progressBar; // <-- Enabled this
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,7 +53,8 @@ public class PatientListActivity extends AppCompatActivity {
         db = AppDatabase.getDatabase(getApplicationContext());
         executor = Executors.newSingleThreadExecutor();
         apiService = RetrofitClient.getApiService();
-        // progressBar = findViewById(R.id.progressBar); // TODO: Find your progress bar
+        // TODO: Ensure your XML has a <ProgressBar android:id="@+id/progressBar" ... />
+        progressBar = findViewById(R.id.progressBar);
 
         // --- Get the Doctor's LOCAL ID from the intent ---
         doctorLocalId = getIntent().getIntExtra("LOCAL_USER_ID", -1);
@@ -92,11 +93,11 @@ public class PatientListActivity extends AppCompatActivity {
     }
 
     private void loadPatientsFromServer() {
-        // showLoading(true);
+        showLoading(true); // <-- Enabled
         String authToken = getAuthToken();
         if (authToken == null) {
             Toast.makeText(this, "Error: Not Logged In", Toast.LENGTH_SHORT).show();
-            // showLoading(false);
+            showLoading(false); // <-- Enabled
             return;
         }
 
@@ -108,7 +109,7 @@ public class PatientListActivity extends AppCompatActivity {
                     syncPatientsToDb(response.body());
                 } else {
                     Toast.makeText(PatientListActivity.this, "Failed to load patients", Toast.LENGTH_SHORT).show();
-                    // showLoading(false);
+                    showLoading(false); // <-- Enabled
                 }
             }
 
@@ -117,7 +118,7 @@ public class PatientListActivity extends AppCompatActivity {
                 Toast.makeText(PatientListActivity.this, "Network Error. Loading from cache.", Toast.LENGTH_SHORT).show();
                 // If network fails, just load whatever is in the local DB
                 loadPatientListFromDb();
-                // showLoading(false);
+                // showLoading(false); // loadPatientListFromDb handles this
             }
         });
     }
@@ -127,16 +128,16 @@ public class PatientListActivity extends AppCompatActivity {
             for (PatientInfoResponse patientInfo : patientListFromServer) {
                 // Find patient by email to avoid duplicates
                 UserEntity localPatient = db.userDao().findByEmail(patientInfo.getEmail());
+
                 if (localPatient == null) {
                     localPatient = new UserEntity();
-                    // Set default values for new patient to avoid null crashes
-                    localPatient.hashedPassword = "";
-                    localPatient.age = "";
-                    localPatient.gender = "";
-                    localPatient.securityQuestion1 = "";
-                    localPatient.securityAnswer1 = "";
-                    localPatient.securityQuestion2 = "";
-                    localPatient.securityAnswer2 = "";
+
+                    // --- FIX ---
+                    // This entire block is now deleted.
+                    // Your new `UserEntity.java` initializes all fields
+                    // to `""` by default, making this code unnecessary.
+                    // The line `localPatient.hashedPassword = "";` was
+                    // the one causing your crash.
                 }
 
                 // Update local user with server data
@@ -171,17 +172,18 @@ public class PatientListActivity extends AppCompatActivity {
             runOnUiThread(() -> {
                 // Update the adapter with the fresh list
                 adapter.updateData(patientsFromDb);
-                // showLoading(false);
+                showLoading(false); // <-- Enabled
             });
         });
     }
 
-    // private void showLoading(boolean isLoading) {
-    //     if (progressBar != null) {
-    //         progressBar.setVisibility(isLoading ? View.VISIBLE : View.GONE);
-    //     }
-    //     patientRecyclerView.setVisibility(isLoading ? View.GONE : View.VISIBLE);
-    // }
+    // --- Enabled your loading logic ---
+    private void showLoading(boolean isLoading) {
+        if (progressBar != null) {
+            progressBar.setVisibility(isLoading ? View.VISIBLE : View.GONE);
+        }
+        patientRecyclerView.setVisibility(isLoading ? View.GONE : View.VISIBLE);
+    }
 
     private String getAuthToken() {
         SharedPreferences prefs = getSharedPreferences("EyeNovaPrefs", MODE_PRIVATE);

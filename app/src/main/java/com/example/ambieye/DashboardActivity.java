@@ -6,15 +6,17 @@ import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 
-// --- ADD DATABASE IMPORTS ---
 import com.example.ambieye.db.AppDatabase;
 import com.example.ambieye.db.UserEntity;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+// import com.google.android.material.floatingactionbutton.FloatingActionButton; // <-- REMOVED
+
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-// --- END IMPORTS ---
 
 public class DashboardActivity extends AppCompatActivity {
 
@@ -22,20 +24,22 @@ public class DashboardActivity extends AppCompatActivity {
     private ImageButton settingsBtn;
     private TextView usernameText;
 
-    // --- REMOVED old currentUser variable ---
+    private BottomNavigationView bottomNav;
+    // private FloatingActionButton fabAdd; // <-- REMOVED
 
-    // --- ADD DB, EXECUTOR, AND USER ID ---
+    // Database
     private AppDatabase db;
     private ExecutorService executor;
     private int localUserId;
-    private UserEntity currentUserEntity; // To store the loaded user
+    private UserEntity currentUserEntity;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_dashboard);
 
-        // --- Get the LOCAL_USER_ID passed from LoginActivity ---
+        // Get user ID from LoginActivity
         localUserId = getIntent().getIntExtra("LOCAL_USER_ID", -1);
         if (localUserId == -1) {
             Toast.makeText(this, "Error: User ID not found.", Toast.LENGTH_LONG).show();
@@ -43,94 +47,145 @@ public class DashboardActivity extends AppCompatActivity {
             return;
         }
 
-        // --- Initialize DB and Executor ---
+        // Init DB + Executor
         db = AppDatabase.getDatabase(getApplicationContext());
         executor = Executors.newSingleThreadExecutor();
 
-        // --- Find all views by their ID ---
+        // UI References
+        initViews();
+
+        // Load user name
+        loadPatientInfo();
+
+        // Buttons
+        setupCardClickEvents();
+        setupBottomNav();
+        // setupFabButton(); // <-- REMOVED
+    }
+
+
+    private void initViews() {
         cardActivities = findViewById(R.id.cardActivities);
         cardProgress = findViewById(R.id.cardProgress);
         cardReminders = findViewById(R.id.cardReminders);
         cardReview = findViewById(R.id.cardReview);
         cardQueries = findViewById(R.id.cardQueries);
         cardHistory = findViewById(R.id.cardHistory);
+
         settingsBtn = findViewById(R.id.settingsBtn);
         usernameText = findViewById(R.id.usernameText);
 
-        // --- Load user data from DB ---
-        loadPatientInfo();
+        bottomNav = findViewById(R.id.bottomNav);
+        // fabAdd = findViewById(R.id.fabAdd); // <-- REMOVED
 
-        // --- Click listener for settings button ---
+        // Settings link
         settingsBtn.setOnClickListener(v -> {
             Intent intent = new Intent(DashboardActivity.this, SettingsActivity.class);
-            // --- PASS THE LOCAL_USER_ID, NOT THE OLD OBJECT ---
             intent.putExtra("LOCAL_USER_ID", localUserId);
             startActivity(intent);
         });
+    }
 
-        // --- Click listeners for the 6 cards ---
-        cardActivities.setOnClickListener(v -> {
-            Intent intent = new Intent(DashboardActivity.this, GamesDashboardActivity.class);
-            startActivity(intent);
-        });
 
-        // --- THIS IS THE FIX ---
+    private void setupCardClickEvents() {
+
+        cardActivities.setOnClickListener(v ->
+                startActivity(new Intent(this, GamesDashboardActivity.class)));
+
         cardProgress.setOnClickListener(v -> {
-            Intent intent = new Intent(DashboardActivity.this, ProgressActivity.class);
-            // We must send the user ID to the next screen
+            Intent intent = new Intent(this, ProgressActivity.class);
             intent.putExtra("LOCAL_USER_ID", localUserId);
             startActivity(intent);
         });
-        // --- END OF FIX ---
 
-        cardReminders.setOnClickListener(v -> {
-            Intent intent = new Intent(DashboardActivity.this, ReminderActivity.class);
-            startActivity(intent);
-        });
+        cardReminders.setOnClickListener(v ->
+                startActivity(new Intent(this, ReminderActivity.class)));
 
-        cardReview.setOnClickListener(v -> {
-            Intent intent = new Intent(DashboardActivity.this, ReviewDatesActivity.class);
-            startActivity(intent);
-        });
+        cardReview.setOnClickListener(v ->
+                startActivity(new Intent(this, ReviewDatesActivity.class)));
 
         cardQueries.setOnClickListener(v -> {
-            Intent intent = new Intent(DashboardActivity.this, QueriesActivity.class);
-            // We must send the user ID to the next screen
+            Intent intent = new Intent(this, QueriesActivity.class);
             intent.putExtra("LOCAL_USER_ID", localUserId);
             startActivity(intent);
         });
 
-        // --- THIS IS THE FIX ---
         cardHistory.setOnClickListener(v -> {
-            Intent intent = new Intent(DashboardActivity.this, HistoryActivity.class);
-            // We must send the user ID to the next screen
+            Intent intent = new Intent(this, HistoryActivity.class);
             intent.putExtra("LOCAL_USER_ID", localUserId);
             startActivity(intent);
         });
-        // --- END OF FIX ---
     }
+
+
+    private void setupBottomNav() {
+
+        bottomNav.setSelectedItemId(R.id.nav_home);
+
+        // --- MODIFICATION: Removed all calls to finish() ---
+        bottomNav.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+
+            if (id == R.id.nav_home) {
+                return true; // We are already here
+            }
+
+            if (id == R.id.nav_games) {
+                startActivity(new Intent(this, GamesDashboardActivity.class));
+                overridePendingTransition(0, 0); // No animation
+                // finish(); // <-- REMOVED (This was the bug)
+                return true;
+            }
+
+            if (id == R.id.nav_profile) {
+                // MODIFICATION: Your menu goes to nav_profile, but your code
+                // was checking for ProfileActivity.class.
+                // Your settings button goes to SettingsActivity.java, so I
+                // will assume "Profile" and "Settings" are the same page.
+                Intent i = new Intent(this, SettingsActivity.class);
+                i.putExtra("LOCAL_USER_ID", localUserId);
+                startActivity(i);
+                overridePendingTransition(0, 0); // No animation
+                // finish(); // <-- REMOVED (This was the bug)
+                return true;
+            }
+
+            if (id == R.id.nav_help) {
+                // You have not created HelpActivity yet.
+                Toast.makeText(this, "Help Activity not created", Toast.LENGTH_SHORT).show();
+                return false; // Return false because it's not implemented
+            }
+
+            return false;
+        });
+    }
+
+    /* // <-- ENTIRE METHOD REMOVED
+    private void setupFabButton() {
+        fabAdd.setOnClickListener(v -> {
+            // You have not created AddTaskActivity yet.
+            Toast.makeText(this, "Add Task Activity not created", Toast.LENGTH_SHORT).show();
+        });
+    }
+    */
 
     private void loadPatientInfo() {
         executor.execute(() -> {
-            // Get user from local database
             currentUserEntity = db.userDao().findById(localUserId);
 
-            runOnUiThread(() -> {
-                if (currentUserEntity != null) {
-                    usernameText.setText(currentUserEntity.fullName);
-                } else {
-                    usernameText.setText("Patient"); // Fallback
-                }
-            });
+            runOnUiThread(() -> usernameText.setText(
+                    currentUserEntity != null ? currentUserEntity.fullName : "Patient"
+            ));
         });
     }
 
-    // --- ADD onResume ---
-    // This will refresh the username if it's changed in SettingsActivity
+
     @Override
     protected void onResume() {
         super.onResume();
-        // Reload info in case it changed
+        // MODIFICATION: When we return from another activity (like Games),
+        // this will reset the bottom menu to show "Home" as selected.
+        bottomNav.setSelectedItemId(R.id.nav_home);
         loadPatientInfo();
     }
 }

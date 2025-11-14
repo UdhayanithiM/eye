@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.Ambieye.DashboardCard.GridItem"
+    android:layout_margin="4dp"
+    android:foreground="?attr/selectableItemBackgroundBorderless"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        style="@style/Widget.Ambieye.DashboardCard.Content">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            style="@style/Widget.Ambieye.DashboardCard.Icon"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_dashboard_activities"/>
+
+        <TextView
+            style="@style/Widget.Ambieye.DashboardCard.Title"
+            android:id="@+id/cardTitle"
+            android:text="Card Title" />
+
+        <TextView
+            style="@style/Widget.Ambieye.DashboardCard.Subtitle"
+            android:id="@+id/cardSubtitle"
+            android:text="Subtitle Text" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

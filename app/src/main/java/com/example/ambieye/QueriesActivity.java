@@ -4,7 +4,7 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
-import android.view.Menu;
+// import android.view.Menu; // <-- NO LONGER NEEDED
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -25,14 +25,16 @@ import com.example.ambieye.api.ApiService;
 import com.example.ambieye.api.RetrofitClient;
 import com.example.ambieye.api.model.QueryCreateRequest;
 import com.example.ambieye.api.model.QueryResponse;
-import com.example.ambieye.db.AppDatabase; // <-- IMPORT
-import com.example.ambieye.db.UserEntity; // <-- IMPORT
+import com.example.ambieye.db.AppDatabase;
+import com.example.ambieye.db.UserEntity;
+// 1. ADD THIS IMPORT
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.tabs.TabLayout;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ExecutorService; // <-- IMPORT
-import java.util.concurrent.Executors; // <-- IMPORT
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -60,15 +62,12 @@ public class QueriesActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_queries);
 
-        // --- THIS IS THE FIX ---
-        // Get the LOCAL_USER_ID from DashboardActivity
         localUserId = getIntent().getIntExtra("LOCAL_USER_ID", -1);
         if (localUserId == -1) {
             Toast.makeText(this, "Error: User ID not found.", Toast.LENGTH_LONG).show();
             finish();
             return;
         }
-        // --- END OF FIX ---
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -81,21 +80,26 @@ public class QueriesActivity extends AppCompatActivity {
         tabLayout = findViewById(R.id.tabLayout);
         apiService = RetrofitClient.getApiService();
 
-        // --- INITIALIZE DB ---
         db = AppDatabase.getDatabase(getApplicationContext());
         executor = Executors.newSingleThreadExecutor();
-        // --- END ---
 
         setupRecyclerView();
-        loadCurrentUserAndQueries(); // Renamed this method
+        loadCurrentUserAndQueries();
         setupTabs();
+
+        // 2. FIND THE FAB AND SET ITS CLICK LISTENER
+        FloatingActionButton fab = findViewById(R.id.fab_add_query);
+        fab.setOnClickListener(v -> showCreateQueryDialog());
     }
 
+    // 3. REMOVE onCreateOptionsMenu
+    /*
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_queries, menu);
         return true;
     }
+    */
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
@@ -103,14 +107,19 @@ public class QueriesActivity extends AppCompatActivity {
         if (id == android.R.id.home) {
             finish();
             return true;
-        } else if (id == R.id.action_add_query) {
+        }
+        // 4. REMOVE THE 'else if' FOR 'action_add_query'
+        /*
+        else if (id == R.id.action_add_query) {
             showCreateQueryDialog();
             return true;
         }
+        */
         return super.onOptionsItemSelected(item);
     }
 
     private void showCreateQueryDialog() {
+        // ... (This method is perfect, no changes needed)
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_create_query, null);
         builder.setView(dialogView);
@@ -150,6 +159,7 @@ public class QueriesActivity extends AppCompatActivity {
     }
 
     private void sendNewQuery(QueryCreateRequest request, AlertDialog dialog) {
+        // ... (This method is perfect, no changes needed)
         String authToken = getAuthToken();
         if (authToken == null) { return; }
 
@@ -172,11 +182,12 @@ public class QueriesActivity extends AppCompatActivity {
     }
 
     private void setupRecyclerView() {
+        // ... (This method is perfect, no changes needed)
         queriesRecyclerView.setLayoutManager(new LinearLayoutManager(this));
-        // We set the adapter after we load the user
     }
 
     private void setupTabs() {
+        // ... (This method is perfect, no changes needed)
         tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
@@ -189,13 +200,11 @@ public class QueriesActivity extends AppCompatActivity {
         });
     }
 
-    // --- NEW METHOD ---
-    // We must get the user from the DB first, so we know their ID and Role
     private void loadCurrentUserAndQueries() {
+        // ... (This method is perfect, no changes needed)
         executor.execute(() -> {
             currentUser = db.userDao().findById(localUserId);
 
-            // Now that we have the user, initialize the adapter and load queries
             runOnUiThread(() -> {
                 if (currentUser == null) {
                     Toast.makeText(this, "Error: Current user not found in local DB", Toast.LENGTH_SHORT).show();
@@ -203,19 +212,16 @@ public class QueriesActivity extends AppCompatActivity {
                     return;
                 }
 
-                // --- THIS IS THE FIX ---
-                // Initialize the adapter with the user's ID and Role
                 adapter = new QueryListAdapter(this, new ArrayList<>(), currentUser.id, currentUser.role);
                 queriesRecyclerView.setAdapter(adapter);
-                // --- END OF FIX ---
 
-                // Now load the queries from the network
                 loadQueries();
             });
         });
     }
 
     private void loadQueries() {
+        // ... (This method is perfect, no changes needed)
         String authToken = getAuthToken();
         if (authToken == null) {
             Toast.makeText(this, "Error: You are not logged in.", Toast.LENGTH_SHORT).show();
@@ -242,8 +248,9 @@ public class QueriesActivity extends AppCompatActivity {
     }
 
     private void filterQueries(int tabPosition) {
-        if (adapter == null || currentUser == null) { // Added null check for currentUser
-            return; // Adapter or user not ready yet
+        // ... (This method is perfect, no changes needed)
+        if (adapter == null || currentUser == null) {
+            return;
         }
 
         List<QueryResponse> filteredList = new ArrayList<>();
@@ -267,14 +274,12 @@ public class QueriesActivity extends AppCompatActivity {
                 break;
         }
 
-        // --- THIS IS THE FIX ---
-        // Create a new adapter instance with the new list and pass it to the RecyclerView
         adapter = new QueryListAdapter(this, filteredList, currentUser.id, currentUser.role);
         queriesRecyclerView.setAdapter(adapter);
-        // --- END OF FIX ---
     }
 
     private String getAuthToken() {
+        // ... (This method is perfect, no changes needed)
         SharedPreferences prefs = getSharedPreferences("EyeNovaPrefs", MODE_PRIVATE);
         return prefs.getString("AUTH_TOKEN", null);
     }

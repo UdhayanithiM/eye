@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F2F3F7"
+    tools:context=".HomeFragment">
+
+    <View
+        android:id="@+id/headerView"
+        android:layout_width="0dp"
+        android:layout_height="180dp"
+        android:background="@drawable/bg_dashboard_header"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <ImageView
+        android:id="@+id/imgLogo"
+        android:layout_width="39dp"
+        android:layout_height="58dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="24dp"
+        android:adjustViewBounds="true"
+        android:src="@drawable/eyelogo"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:tint="@color/white" />
+
+    <TextView
+        android:id="@+id/appName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/app_name"
+        android:textColor="@color/white"
+        android:textSize="20sp"
+        android:fontFamily="@font/poppins_bold"
+        app:layout_constraintTop_toTopOf="@+id/imgLogo"
+        app:layout_constraintBottom_toBottomOf="@+id/imgLogo"
+        app:layout_constraintStart_toEndOf="@+id/imgLogo"
+        android:layout_marginStart="8dp"/>
+
+    <ImageButton
+        android:id="@+id/settingsBtn"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:src="@drawable/ic_settings"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        app:tint="@color/white"
+        android:contentDescription="@string/settings"
+        app:layout_constraintTop_toTopOf="@+id/imgLogo"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginEnd="16dp"/>
+
+    <ImageButton
+        android:id="@+id/notificationBtn"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:src="@drawable/ic_bell"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        app:tint="@color/white"
+        android:contentDescription="@string/settings"
+        app:layout_constraintTop_toTopOf="@+id/settingsBtn"
+        app:layout_constraintEnd_toStartOf="@+id/settingsBtn"
+        android:layout_marginEnd="8dp"/>
+
+    <TextView
+        android:id="@+id/helloText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/dashboard_hello"
+        android:textColor="@color/white"
+        android:fontFamily="@font/poppins_regular"
+        android:textSize="20sp"
+        app:layout_constraintTop_toBottomOf="@+id/imgLogo"
+        app:layout_constraintStart_toStartOf="@+id/imgLogo"
+        android:layout_marginTop="24dp" />
+
+    <TextView
+        android:id="@+id/usernameText"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        tools:text="Alex"
+        android:textColor="@color/white"
+        android:textSize="24sp"
+        android:fontFamily="@font/poppins_bold"
+        app:layout_constraintTop_toBottomOf="@id/helloText"
+        app:layout_constraintStart_toStartOf="@+id/helloText"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginEnd="24dp" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:background="@drawable/bg_content_rounded_top"
+        app:layout_constraintTop_toBottomOf="@+id/headerView"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:padding="24dp">
+
+        <GridLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="2"
+            android:rowCount="3"
+            android:useDefaultMargins="true"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardActivities"
+                style="@style/Widget.Ambieye.DashboardCard.GridItem.New">
+                <LinearLayout style="@style/Widget.Ambieye.DashboardCard.Content.New">
+                    <ImageView style="@style/Widget.Ambieye.DashboardCard.Icon.New"
+                        android:backgroundTint="#E0E7FF"
+                        android:src="@drawable/ic_dashboard_activities"
+                        app:tint="#4C6EF5"/>
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Title.New"
+                        android:text="@string/dashboard_activities" />
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Subtitle.New"
+                        android:text="@string/dashboard_activities_sub" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardProgress"
+                style="@style/Widget.Ambieye.DashboardCard.GridItem.New">
+                <LinearLayout style="@style/Widget.Ambieye.DashboardCard.Content.New">
+                    <ImageView style="@style/Widget.Ambieye.DashboardCard.Icon.New"
+                        android:backgroundTint="#E0F2F1"
+                        android:src="@drawable/ic_dashboard_progress"
+                        app:tint="#26A69A"/>
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Title.New"
+                        android:text="@string/dashboard_progress" />
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Subtitle.New"
+                        android:text="@string/dashboard_progress_sub" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardReminders"
+                style="@style/Widget.Ambieye.DashboardCard.GridItem.New">
+                <LinearLayout style="@style/Widget.Ambieye.DashboardCard.Content.New">
+                    <ImageView style="@style/Widget.Ambieye.DashboardCard.Icon.New"
+                        android:backgroundTint="#FFF3E0"
+                        android:src="@drawable/ic_dashboard_reminders"
+                        app:tint="#FFA726"/>
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Title.New"
+                        android:text="@string/dashboard_reminders" />
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Subtitle.New"
+                        android:text="@string/dashboard_reminders_sub" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardReview"
+                style="@style/Widget.Ambieye.DashboardCard.GridItem.New">
+                <LinearLayout style="@style/Widget.Ambieye.DashboardCard.Content.New">
+                    <ImageView style="@style/Widget.Ambieye.DashboardCard.Icon.New"
+                        android:backgroundTint="#F3E5F5"
+                        android:src="@drawable/ic_dashboard_review_dates"
+                        app:tint="#AB47BC"/>
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Title.New"
+                        android:text="@string/dashboard_review" />
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Subtitle.New"
+                        android:text="@string/dashboard_review_sub" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardQueries"
+                style="@style/Widget.Ambieye.DashboardCard.GridItem.New">
+                <LinearLayout style="@style/Widget.Ambieye.DashboardCard.Content.New">
+                    <ImageView style="@style/Widget.Ambieye.DashboardCard.Icon.New"
+                        android:backgroundTint="#E0F7FA"
+                        android:src="@drawable/ic_dashboard_queries"
+                        app:tint="#29B6F6"/>
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Title.New"
+                        android:text="@string/dashboard_queries" />
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Subtitle.New"
+                        android:text="@string/dashboard_queries_sub" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardHistory"
+                style="@style/Widget.Ambieye.DashboardCard.GridItem.New">
+                <LinearLayout style="@style/Widget.Ambieye.DashboardCard.Content.New">
+                    <ImageView style="@style/Widget.Ambieye.DashboardCard.Icon.New"
+                        android:backgroundTint="#FFEBEE"
+                        android:src="@drawable/ic_dashboard_history"
+                        app:tint="#F44336"/>
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Title.New"
+                        android:text="@string/dashboard_history" />
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Subtitle.New"
+                        android:text="@string/dashboard_history_sub" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+        </GridLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

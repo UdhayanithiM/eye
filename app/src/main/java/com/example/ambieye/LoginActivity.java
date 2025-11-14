@@ -1,4 +1,3 @@
-// In file: LoginActivity.java
 package com.example.ambieye;
 
 import android.content.Intent;
@@ -7,21 +6,19 @@ import android.os.Bundle;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.TextView;
-import android.widget.Toast; // <-- THIS IS THE MISSING IMPORT
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-// --- NEW/REQUIRED IMPORTS ---
 import com.example.ambieye.api.ApiService;
 import com.example.ambieye.api.RetrofitClient;
 import com.example.ambieye.api.model.LoginRequest;
 import com.example.ambieye.api.model.LoginResponse;
-import com.example.ambieye.api.model.UserResponse; // <-- IMPORTANT
+import com.example.ambieye.api.model.UserResponse;
 import com.example.ambieye.db.AppDatabase;
 import com.example.ambieye.db.UserEntity;
-// --- END IMPORTS ---
+import com.google.android.material.textfield.TextInputEditText;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -33,13 +30,13 @@ import retrofit2.Response;
 public class LoginActivity extends AppCompatActivity {
 
     private AutoCompleteTextView roleSpinner;
-    private EditText emailInput, passwordInput;
+    private TextInputEditText emailInput, passwordInput;
     private Button loginBtn;
     private TextView forgotPassword, signupText;
 
     private AppDatabase db;
     private ExecutorService executor;
-    private ApiService apiService; // <-- Make this a class variable
+    private ApiService apiService;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,7 +45,6 @@ public class LoginActivity extends AppCompatActivity {
 
         db = AppDatabase.getDatabase(getApplicationContext());
         executor = Executors.newSingleThreadExecutor();
-        // Initialize ApiService here
         apiService = RetrofitClient.getApiService();
 
         roleSpinner = findViewById(R.id.roleSpinner);
@@ -82,7 +78,6 @@ public class LoginActivity extends AppCompatActivity {
     private void loginUser() {
         String email = emailInput.getText().toString().trim();
         String password = passwordInput.getText().toString().trim();
-        // We don't need the 'role' from the spinner. The server will tell us the role.
 
         if (email.isEmpty() || password.isEmpty()) {
             Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
@@ -91,18 +86,15 @@ public class LoginActivity extends AppCompatActivity {
 
         LoginRequest loginRequest = new LoginRequest(email, password);
 
-        // 1. ATTEMPT ONLINE LOGIN
+        // ATTEMPT ONLINE LOGIN
         apiService.loginUser(loginRequest).enqueue(new Callback<LoginResponse>() {
             @Override
             public void onResponse(Call<LoginResponse> call, Response<LoginResponse> response) {
                 if (response.isSuccessful() && response.body() != null) {
-                    // --- ONLINE LOGIN SUCCESS (200 OK) ---
                     String token = response.body().getAccessToken();
-                    // Now, save token and fetch the user's profile
-                    fetchProfileAndLogin(token, password); // Pass password for offline saving
+                    fetchProfileAndLogin(token); // Pass token
 
                 } else {
-                    // --- ONLINE LOGIN FAILED (e.g., 401 Wrong Password) ---
                     runOnUiThread(() ->
                             Toast.makeText(LoginActivity.this, "Invalid credentials", Toast.LENGTH_SHORT).show()
                     );
@@ -111,46 +103,34 @@ public class LoginActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(Call<LoginResponse> call, Throwable t) {
-                // --- NETWORK FAILED (Server is off, no internet) ---
-                // NOW we try to login using the local database.
-                Toast.makeText(LoginActivity.this, "Network error. Trying offline login...", Toast.LENGTH_SHORT).show();
-                loginOffline(email, password);
+                Toast.makeText(LoginActivity.this, "Network error. Please check your connection.", Toast.LENGTH_SHORT).show();
             }
         });
     }
 
-    private void fetchProfileAndLogin(String token, String password) {
+    private void fetchProfileAndLogin(String token) {
         String authToken = "Bearer " + token;
-
-        // Save the token in SharedPreferences
         saveAuthToken(authToken);
 
-        // Now, get the user's profile from the server
         apiService.getMyProfile(authToken).enqueue(new Callback<UserResponse>() {
             @Override
             public void onResponse(Call<UserResponse> call, Response<UserResponse> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     UserResponse userResponse = response.body();
 
-                    // We have the user! Now save/update them in the local DB
                     executor.execute(() -> {
                         UserEntity localUser = db.userDao().findByEmail(userResponse.getEmail());
 
-                        // --- THIS IS THE FIX ---
+                        // If user doesn't exist locally, create a new one.
                         if (localUser == null) {
-                            localUser = new UserEntity(); // User exists on server but not on this device
-
-                            // We MUST initialize non-server fields to prevent null pointer crash
-                            localUser.age = "";
-                            localUser.gender = "";
-                            localUser.securityQuestion1 = "";
-                            localUser.securityAnswer1 = "";
-                            localUser.securityQuestion2 = "";
-                            localUser.securityAnswer2 = "";
+                            localUser = new UserEntity();
+                            // All fields are already initialized to ""
+                            // in UserEntity.java, so no need to set them here.
                         }
-                        // --- END OF FIX ---
 
-                        // Update local user with server data
+                        // --- MODIFICATION: Update ALL fields from server ---
+
+                        // Basic info
                         localUser.serverId = userResponse.getId();
                         localUser.email = userResponse.getEmail();
                         localUser.fullName = userResponse.getFullName();
@@ -159,18 +139,41 @@ public class LoginActivity extends AppCompatActivity {
                         localUser.linkedDoctorId = userResponse.getLinkedDoctorId();
                         localUser.isSynced = true;
 
-                        // Also update age and gender if server provides them
+                        // Personal Details
                         if (userResponse.getAge() != null) {
                             localUser.age = String.valueOf(userResponse.getAge());
                         }
                         if (userResponse.getGender() != null) {
                             localUser.gender = userResponse.getGender();
                         }
+                        if (userResponse.getDob() != null) {
+                            localUser.dob = userResponse.getDob();
+                        }
+                        if (userResponse.getFatherName() != null) {
+                            localUser.fatherName = userResponse.getFatherName();
+                        }
+                        if (userResponse.getMotherName() != null) {
+                            localUser.motherName = userResponse.getMotherName();
+                        }
+                        if (userResponse.getAddress() != null) {
+                            localUser.address = userResponse.getAddress();
+                        }
 
-                        // IMPORTANT: Save the plain-text password for offline login
-                        localUser.hashedPassword = password;
+                        // Security Details
+                        if (userResponse.getSecurityQuestion1() != null) {
+                            localUser.securityQuestion1 = userResponse.getSecurityQuestion1();
+                        }
+                        if (userResponse.getSecurityAnswer1() != null) {
+                            localUser.securityAnswer1 = userResponse.getSecurityAnswer1();
+                        }
+                        if (userResponse.getSecurityQuestion2() != null) {
+                            localUser.securityQuestion2 = userResponse.getSecurityQuestion2();
+                        }
+                        if (userResponse.getSecurityAnswer2() != null) {
+                            localUser.securityAnswer2 = userResponse.getSecurityAnswer2();
+                        }
+                        // --- END OF MODIFICATION ---
 
-                        // This will either INSERT a new user or REPLACE an existing one
                         db.userDao().insert(localUser);
 
                         // Now, finally, log in
@@ -178,7 +181,6 @@ public class LoginActivity extends AppCompatActivity {
                     });
 
                 } else {
-                    // This is bad, we logged in but couldn't get the profile
                     runOnUiThread(() ->
                             Toast.makeText(LoginActivity.this, "Login successful, but failed to fetch profile.", Toast.LENGTH_SHORT).show()
                     );
@@ -187,7 +189,6 @@ public class LoginActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(Call<UserResponse> call, Throwable t) {
-                // This is also bad
                 runOnUiThread(() ->
                         Toast.makeText(LoginActivity.this, "Login successful, but network error fetching profile.", Toast.LENGTH_SHORT).show()
                 );
@@ -195,29 +196,7 @@ public class LoginActivity extends AppCompatActivity {
         });
     }
 
-    private void loginOffline(String email, String password) {
-        executor.execute(() -> {
-            UserEntity user = db.userDao().findByEmail(email);
-
-            // --- THIS IS THE FIXED OFFLINE CHECK ---
-            // We check the password the user typed against the plain-text
-            // password we saved in the local database.
-            // We also DO NOT check the role from the spinner.
-            if (user != null && user.hashedPassword != null && user.hashedPassword.equals(password)) {
-                // --- OFFLINE LOGIN SUCCESS ---
-                // We trust the role saved in our local database
-                loginSuccess(user.role, user.id);
-            } else {
-                // --- LOGIN FAILED (both online and offline) ---
-                runOnUiThread(() ->
-                        Toast.makeText(LoginActivity.this, "Invalid credentials", Toast.LENGTH_SHORT).show()
-                );
-            }
-        });
-    }
-
     private void loginSuccess(String role, int localUserId) {
-        // Helper method to navigate after any successful login
         runOnUiThread(() -> {
             Toast.makeText(this, "Login Successful!", Toast.LENGTH_SHORT).show();
 
@@ -237,14 +216,12 @@ public class LoginActivity extends AppCompatActivity {
                 startActivity(intent);
                 finish();
             } else {
-                // Failsafe in case role is null or invalid
                 Toast.makeText(this, "Error: Unknown user role: " + role, Toast.LENGTH_SHORT).show();
             }
         });
     }
 
     private void saveAuthToken(String tokenWithBearer) {
-        // Store the auth token (it already has "Bearer ")
         SharedPreferences prefs = getSharedPreferences("EyeNovaPrefs", MODE_PRIVATE);
         SharedPreferences.Editor editor = prefs.edit();
         editor.putString("AUTH_TOKEN", tokenWithBearer);

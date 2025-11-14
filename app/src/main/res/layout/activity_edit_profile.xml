@@ -8,7 +8,6 @@
     android:background="@color/app_background"
     tools:context=".EditProfileActivity">
 
-    <!-- 1. Modern Toolbar (gets color from theme) -->
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
@@ -21,9 +20,8 @@
             style="@style/Widget.Material3.Toolbar.Primary"
             app:navigationIcon="@drawable/ic_arrow_back"
             app:navigationIconTint="@color/brand_on_primary" />
-    </com.google.android.material.appbar.AppBarLayout> <!-- FIXED: This tag was missing -->
+    </com.google.android.material.appbar.AppBarLayout>
 
-    <!-- 2. Scrollable Content Area -->
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -35,14 +33,21 @@
             android:orientation="vertical"
             android:padding="@dimen/spacing_large">
 
-            <!-- Personal Information -->
+            <de.hdodenhof.circleimageview.CircleImageView
+                android:id="@+id/profileImage"
+                android:layout_width="100dp"
+                android:layout_height="100dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="@dimen/spacing_large"
+                android:src="@drawable/ic_profile_placeholder"
+                app:civ_border_color="@color/brand_primary"
+                app:civ_border_width="2dp" />
             <TextView
                 style="@style/Text.Headline"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/edit_profile_personal_info" />
 
-            <!-- 3. Modern Text Fields (TextInputLayout) -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/layoutFullName"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
@@ -55,21 +60,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textPersonName" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/layoutUsername"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="@string/edit_profile_username"
-                android:layout_marginTop="@dimen/spacing_medium">
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etUsername"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:enabled="false"
-                    android:inputType="text" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -114,7 +104,6 @@
                     android:inputType="text" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Contact Information -->
             <TextView
                 style="@style/Text.Headline"
                 android:layout_width="wrap_content"
@@ -150,7 +139,6 @@
                     android:inputType="textPostalAddress" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Family Information -->
             <TextView
                 style="@style/Text.Headline"
                 android:layout_width="wrap_content"
@@ -186,14 +174,12 @@
                     android:inputType="textPersonName" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- 4. Modern Buttons -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:layout_marginTop="@dimen/spacing_xxlarge">
 
-                <!-- Secondary Button (Outlined) -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCancel"
                     style="@style/Widget.Material3.Button.OutlinedButton"
@@ -202,7 +188,6 @@
                     android:layout_weight="1"
                     android:text="@string/edit_profile_cancel" />
 
-                <!-- Primary Button (Filled) -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSaveChanges"
                     android:layout_width="0dp"
@@ -213,5 +198,5 @@
             </LinearLayout>
 
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView> <!-- FIXED: Was </ScrollView> -->
+    </androidx.core.widget.NestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

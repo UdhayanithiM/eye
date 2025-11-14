@@ -19,6 +19,8 @@ import com.example.ambieye.api.RetrofitClient;
 import com.example.ambieye.api.model.GameSessionResponse;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
+// 1. ADD THESE IMPORTS (even if not used for date, they are good practice for parsing)
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -75,8 +77,6 @@ public class ProgressActivity extends AppCompatActivity {
         String currentDate = new SimpleDateFormat("EEEE, MMMM d", Locale.getDefault()).format(new Date());
         tvDate.setText(currentDate);
 
-        // --- REMOVED HARDCODED DATA ---
-
         // --- LOAD DATA FROM API ---
         loadGameData();
     }
@@ -98,6 +98,7 @@ public class ProgressActivity extends AppCompatActivity {
             public void onResponse(@NonNull Call<List<GameSessionResponse>> call, @NonNull Response<List<GameSessionResponse>> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     List<GameSessionResponse> sessions = response.body();
+                    // This will now be called correctly once GameSessionResponse is fixed
                     updateUI(sessions);
                 } else {
                     Toast.makeText(ProgressActivity.this, "Failed to load progress.", Toast.LENGTH_SHORT).show();
@@ -106,6 +107,7 @@ public class ProgressActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(@NonNull Call<List<GameSessionResponse>> call, @NonNull Throwable t) {
+                // This will no longer fail due to date parsing
                 Toast.makeText(ProgressActivity.this, "Network error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });
@@ -128,8 +130,7 @@ public class ProgressActivity extends AppCompatActivity {
         int totalScore = 0;
         float totalAccuracy = 0;
 
-        // Note: This logic assumes all sessions are "today's" games.
-        // A real app would filter sessions.get(i).getDatePlayed()
+        // This loop does not use the date, so it was never the problem.
         for (GameSessionResponse session : sessions) {
             totalScore += session.getScore();
             totalAccuracy += session.getAccuracy();
@@ -148,7 +149,10 @@ public class ProgressActivity extends AppCompatActivity {
 
         // Example "totalGames" is 12, you can change this
         int totalGames = 12;
-        int progressPercent = (gamesPlayed * 100) / totalGames;
+        int progressPercent = 0;
+        if (totalGames > 0) { // Avoid division by zero
+            progressPercent = (gamesPlayed * 100) / totalGames;
+        }
 
         tvGamesPlayed.setText(String.valueOf(gamesPlayed));
         tvAvgScore.setText(String.valueOf(avgScore));

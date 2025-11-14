@@ -16,7 +16,8 @@ public class GameSessionResponse {
     private int patientId;
 
     @SerializedName("date_played")
-    private Date datePlayed; // Gson can parse ISO date strings into Date objects
+    // NEW
+    private String datePlayed;// Gson can parse ISO date strings into Date objects
 
     @SerializedName("game_name")
     private String gameName;
@@ -40,7 +41,7 @@ public class GameSessionResponse {
         return patientId;
     }
 
-    public Date getDatePlayed() {
+    public String getDatePlayed() {
         return datePlayed;
     }
 

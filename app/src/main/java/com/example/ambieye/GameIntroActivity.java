@@ -7,6 +7,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast; // Import Toast for error handling
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
@@ -21,11 +22,9 @@ public class GameIntroActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_game_intro);
 
-        // Set up the Toolbar as the action bar
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
-        // Enable the back button
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             getSupportActionBar().setDisplayShowTitleEnabled(false);
@@ -39,11 +38,12 @@ public class GameIntroActivity extends AppCompatActivity {
         pointsLayout = findViewById(R.id.pointsLayout);
 
         Intent intent = getIntent();
-        String title = intent.getStringExtra("GAME_TITLE");
-        String desc = intent.getStringExtra("GAME_DESC");
-        String points = intent.getStringExtra("GAME_POINTS");
-        String time = intent.getStringExtra("GAME_TIME");
-        String gameType = intent.getStringExtra("GAME_TYPE");
+        // This 'title' variable is captured by the onClickListener
+        final String title = intent.getStringExtra("GAME_TITLE");
+        final String desc = intent.getStringExtra("GAME_DESC");
+        final String points = intent.getStringExtra("GAME_POINTS");
+        final String time = intent.getStringExtra("GAME_TIME");
+        final String gameType = intent.getStringExtra("GAME_TYPE");
         final String gameActivityName = intent.getStringExtra("GAME_ACTIVITY");
 
         gameTitle.setText(title);
@@ -60,24 +60,25 @@ public class GameIntroActivity extends AppCompatActivity {
                 Class<?> gameActivityClass = Class.forName(gameActivityName);
                 Intent gameIntent = new Intent(GameIntroActivity.this, gameActivityClass);
 
-                // --- THIS IS THE FIX ---
-                // We MUST pass the game title to the activity
-                // so BaseGameActivity knows what name to save.
+                // This is the CRITICAL line.
+                // It passes the title to the game activity (which is a BaseGameActivity)
                 gameIntent.putExtra("GAME_TITLE", title);
-                // --- END OF FIX ---
 
                 startActivity(gameIntent);
             } catch (ClassNotFoundException e) {
+                Toast.makeText(this, "Error starting game.", Toast.LENGTH_SHORT).show();
+                e.printStackTrace();
+            } catch (NullPointerException e) {
+                Toast.makeText(this, "Error: Game activity name is missing.", Toast.LENGTH_SHORT).show();
                 e.printStackTrace();
             }
         });
     }
 
-    // Handle back button click
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
-            finish(); // This is the standard way to handle the back button in the toolbar
+            finish();
             return true;
         }
         return super.onOptionsItemSelected(item);

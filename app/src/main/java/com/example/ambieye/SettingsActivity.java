@@ -2,6 +2,7 @@ package com.example.ambieye;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri; // <-- ADDED
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -15,6 +16,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar; // <-- ADDED
 import androidx.cardview.widget.CardView;
 import androidx.core.content.ContextCompat;
 
@@ -28,6 +30,7 @@ import com.example.ambieye.db.UserEntity;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import de.hdodenhof.circleimageview.CircleImageView; // <-- ADDED
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -39,6 +42,7 @@ public class SettingsActivity extends AppCompatActivity {
     private TextView userName, userEmail, addDoctorText;
     private ImageView addDoctorIcon;
     private CardView addDoctorCard;
+    private CircleImageView profileImage; // <-- ADDED
 
     private AppDatabase db;
     private ExecutorService executor;
@@ -51,6 +55,11 @@ public class SettingsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
+
+        // --- ADDED: Setup Back Button ---
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        toolbar.setNavigationOnClickListener(v -> finish());
+        // --- END ---
 
         localUserId = getIntent().getIntExtra("LOCAL_USER_ID", -1);
         if (localUserId == -1) {
@@ -65,6 +74,7 @@ public class SettingsActivity extends AppCompatActivity {
 
         userName = findViewById(R.id.userName);
         userEmail = findViewById(R.id.userEmail);
+        profileImage = findViewById(R.id.profileImage); // <-- ADDED
         Button editProfileBtn = findViewById(R.id.editProfileBtn);
         addDoctorCard = findViewById(R.id.addDoctorCard);
         Button logoutBtn = findViewById(R.id.logoutBtn);
@@ -84,11 +94,15 @@ public class SettingsActivity extends AppCompatActivity {
             }
         });
 
+        // --- REMOVED: Redundant Click Listener ---
+        // The real listener is set in updateDoctorCardUI() after data loads.
+        /*
         addDoctorCard.setOnClickListener(v -> {
             Log.d(TAG, "Doctor card clicked!");
             Toast.makeText(this, R.string.toast_card_clicked, Toast.LENGTH_SHORT).show();
             showAddDoctorDialog();
         });
+        */
 
         logoutBtn.setOnClickListener(v -> {
             clearAuthToken();
@@ -179,6 +193,20 @@ public class SettingsActivity extends AppCompatActivity {
                     userName.setText(currentUserEntity.fullName);
                     userEmail.setText(currentUserEntity.email);
                     updateDoctorCardUI();
+
+                    // --- ADDED: Load profile image ---
+                    if (currentUserEntity.profileImageUri != null && !currentUserEntity.profileImageUri.isEmpty()) {
+                        try {
+                            profileImage.setImageURI(Uri.parse(currentUserEntity.profileImageUri));
+                        } catch (Exception e) {
+                            Log.e(TAG, "Error loading image URI", e);
+                            profileImage.setImageResource(R.drawable.ic_profile_placeholder);
+                        }
+                    } else {
+                        profileImage.setImageResource(R.drawable.ic_profile_placeholder);
+                    }
+                    // --- END ---
+
                 } else {
                     userName.setText(R.string.default_user_name);
                     userEmail.setText(R.string.default_user_email);
@@ -199,7 +227,7 @@ public class SettingsActivity extends AppCompatActivity {
         if (linked) {
             addDoctorText.setText(R.string.text_linked_to_doctor);
             addDoctorText.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
-            addDoctorIcon.setImageResource(R.drawable.ic_add_doctor);
+            addDoctorIcon.setImageResource(R.drawable.ic_add_doctor); // You could change this to ic_check
             addDoctorIcon.setColorFilter(ContextCompat.getColor(this, R.color.state_success));
         } else {
             addDoctorText.setText(R.string.settings_add_doctor);
@@ -208,6 +236,7 @@ public class SettingsActivity extends AppCompatActivity {
             addDoctorIcon.setColorFilter(ContextCompat.getColor(this, R.color.brand_primary));
         }
 
+        // This is the correct place for this listener
         addDoctorCard.setOnClickListener(v -> {
             Log.d(TAG, "Doctor card clicked!");
             Toast.makeText(this, R.string.toast_opening_doctor_dialog, Toast.LENGTH_SHORT).show();
@@ -218,6 +247,8 @@ public class SettingsActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        // This will refresh the name and picture
+        // after returning from EditProfileActivity
         loadPatientInfo();
     }
 

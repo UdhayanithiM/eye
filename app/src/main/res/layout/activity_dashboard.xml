@@ -1,192 +1,227 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
     android:background="@color/app_background"
     tools:context=".DashboardActivity">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <!-- SCROLL AREA -->
+    <ScrollView
+        android:id="@+id/scrollArea"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <View
-            android:id="@+id/headerView"
-            android:layout_width="0dp"
-            android:layout_height="220dp"
-            android:background="@drawable/bg_auth_wave"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/rootContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
 
-        <ImageView
-            android:id="@+id/imgLogo"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:src="@drawable/eyelogo"
-            android:contentDescription="@string/app_logo"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            android:layout_marginTop="@dimen/spacing_xlarge"
-            android:layout_marginStart="@dimen/spacing_xlarge" />
+            <!-- HEADER WAVE -->
+            <View
+                android:id="@+id/headerView"
+                android:layout_width="0dp"
+                android:layout_height="240dp"
+                android:background="@drawable/bg_auth_wave"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent" />
 
-        <TextView
-            android:id="@+id/helloText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/dashboard_hello"
-            android:textColor="@color/brand_on_primary"
-            android:textSize="@dimen/text_size_subtitle"
-            app:layout_constraintTop_toBottomOf="@+id/imgLogo"
-            app:layout_constraintStart_toStartOf="@+id/imgLogo"
-            android:layout_marginTop="@dimen/spacing_large" />
+            <!-- APP TITLE -->
+            <LinearLayout
+                android:id="@+id/appTitleContainer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginStart="24dp"
+                android:layout_marginTop="36dp"
+                app:layout_constraintTop_toTopOf="@id/headerView"
+                app:layout_constraintStart_toStartOf="parent"
+                tools:ignore="UseCompoundDrawables">
 
-        <TextView
-            android:id="@+id/usernameText"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            tools:text="usertester"
-            android:textColor="@color/brand_on_primary"
-            android:textSize="@dimen/text_size_headline"
-            android:textStyle="bold"
-            app:layout_constraintTop_toBottomOf="@id/helloText"
-            app:layout_constraintStart_toStartOf="@+id/helloText"
-            app:layout_constraintEnd_toStartOf="@+id/settingsBtn"
-            android:layout_marginEnd="@dimen/spacing_medium" />
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:src="@drawable/ic_eye"
+                    android:contentDescription="@string/app_logo"
+                    app:tint="@color/brand_on_primary" />
 
-        <ImageButton
-            android:id="@+id/settingsBtn"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:src="@drawable/ic_settings"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            app:tint="@color/brand_on_primary"
-            android:contentDescription="@string/settings"
-            app:layout_constraintTop_toTopOf="@+id/imgLogo"
-            app:layout_constraintEnd_toEndOf="parent"
-            android:layout_marginEnd="@dimen/spacing_xlarge"/>
-
-        <androidx.constraintlayout.helper.widget.Flow
-            android:id="@+id/flowGrid"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            app:flow_wrapMode="chain"
-            app:flow_maxElementsWrap="2"
-            app:flow_horizontalStyle="spread_inside"
-            app:flow_horizontalGap="@dimen/spacing_medium"
-            app:flow_verticalGap="@dimen/spacing_medium"
-            app:constraint_referenced_ids="cardActivities,cardProgress,cardReminders,cardReview,cardQueries,cardHistory"
-            app:layout_constraintTop_toBottomOf="@+id/headerView"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            android:layout_marginTop="@dimen/spacing_xlarge"
-            android:layout_marginLeft="@dimen/spacing_medium"
-            android:layout_marginRight="@dimen/spacing_medium"
-            android:paddingBottom="@dimen/spacing_xlarge" />
-
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardActivities"
-            style="@style/Widget.Ambieye.DashboardCard.GridItem">
-            <LinearLayout style="@style/Widget.Ambieye.DashboardCard.Content">
-                <androidx.appcompat.widget.AppCompatImageView
-                    style="@style/Widget.Ambieye.DashboardCard.Icon"
-                    android:src="@drawable/ic_dashboard_activities"
-                    android:contentDescription="@null" />
                 <TextView
-                    style="@style/Widget.Ambieye.DashboardCard.Title"
-                    android:text="@string/dashboard_activities" />
-                <TextView
-                    style="@style/Widget.Ambieye.DashboardCard.Subtitle"
-                    android:text="@string/dashboard_activities_sub" />
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/app_name"
+                    android:textColor="@color/brand_on_primary"
+                    android:textSize="20sp"
+                    android:fontFamily="@font/poppins_bold" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
 
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardProgress"
-            style="@style/Widget.Ambieye.DashboardCard.GridItem">
-            <LinearLayout style="@style/Widget.Ambieye.DashboardCard.Content">
-                <androidx.appcompat.widget.AppCompatImageView
-                    style="@style/Widget.Ambieye.DashboardCard.Icon"
-                    android:src="@drawable/ic_dashboard_progress"
-                    android:contentDescription="@null" />
-                <TextView
-                    style="@style/Widget.Ambieye.DashboardCard.Title"
-                    android:text="@string/dashboard_progress" />
-                <TextView
-                    style="@style/Widget.Ambieye.DashboardCard.Subtitle"
-                    android:text="@string/dashboard_progress_sub" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+            <!-- SETTINGS BUTTON -->
+            <ImageButton
+                android:id="@+id/settingsBtn"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_marginEnd="20dp"
+                android:layout_marginTop="30dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/settings"
+                android:src="@drawable/ic_settings"
+                app:tint="@color/brand_on_primary"
+                app:layout_constraintTop_toTopOf="@id/headerView"
+                app:layout_constraintEnd_toEndOf="parent" />
 
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardReminders"
-            style="@style/Widget.Ambieye.DashboardCard.GridItem">
-            <LinearLayout style="@style/Widget.Ambieye.DashboardCard.Content">
-                <androidx.appcompat.widget.AppCompatImageView
-                    style="@style/Widget.Ambieye.DashboardCard.Icon"
-                    android:src="@drawable/ic_dashboard_reminders"
-                    android:contentDescription="@null" />
-                <TextView
-                    style="@style/Widget.Ambieye.DashboardCard.Title"
-                    android:text="@string/dashboard_reminders" />
-                <TextView
-                    style="@style/Widget.Ambieye.DashboardCard.Subtitle"
-                    android:text="@string/dashboard_reminders_sub" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+            <!-- "HELLO" TEXT -->
+            <TextView
+                android:id="@+id/helloText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/dashboard_hello"
+                android:textColor="@color/brand_on_primary"
+                android:textSize="18sp"
+                android:fontFamily="@font/poppins_medium"
+                android:layout_marginStart="24dp"
+                android:layout_marginTop="20dp"
+                app:layout_constraintTop_toBottomOf="@id/appTitleContainer"
+                app:layout_constraintStart_toStartOf="parent" />
 
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardReview"
-            style="@style/Widget.Ambieye.DashboardCard.GridItem">
-            <LinearLayout style="@style/Widget.Ambieye.DashboardCard.Content">
-                <androidx.appcompat.widget.AppCompatImageView
-                    style="@style/Widget.Ambieye.DashboardCard.Icon"
-                    android:src="@drawable/ic_dashboard_review_dates"
-                    android:contentDescription="@null" />
-                <TextView
-                    style="@style/Widget.Ambieye.DashboardCard.Title"
-                    android:text="@string/dashboard_review" />
-                <TextView
-                    style="@style/Widget.Ambieye.DashboardCard.Subtitle"
-                    android:text="@string/dashboard_review_sub" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+            <!-- USERNAME -->
+            <TextView
+                android:id="@+id/usernameText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:text="Alex!"
+                android:textColor="@color/brand_on_primary"
+                android:textSize="28sp"
+                android:textStyle="bold"
+                android:fontFamily="@font/poppins_bold"
+                android:layout_marginStart="24dp"
+                app:layout_constraintTop_toBottomOf="@id/helloText"
+                app:layout_constraintStart_toStartOf="parent" />
 
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardQueries"
-            style="@style/Widget.Ambieye.DashboardCard.GridItem">
-            <LinearLayout style="@style/Widget.Ambieye.DashboardCard.Content">
-                <androidx.appcompat.widget.AppCompatImageView
-                    style="@style/Widget.Ambieye.DashboardCard.Icon"
-                    android:src="@drawable/ic_dashboard_queries"
-                    android:contentDescription="@null" />
-                <TextView
-                    style="@style/Widget.Ambieye.DashboardCard.Title"
-                    android:text="@string/dashboard_queries" />
-                <TextView
-                    style="@style/Widget.Ambieye.DashboardCard.Subtitle"
-                    android:text="@string/dashboard_queries_sub" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+            <!-- CARD GRID USING FLOW -->
+            <androidx.constraintlayout.helper.widget.Flow
+                android:id="@+id/flowGrid"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:constraint_referenced_ids="cardActivities,cardProgress,cardReminders,cardReview,cardQueries,cardHistory"
+                app:flow_wrapMode="chain"
+                app:flow_maxElementsWrap="2"
+                app:flow_horizontalGap="16dp"
+                app:flow_verticalGap="16dp"
+                android:layout_margin="20dp"
+                app:layout_constraintTop_toBottomOf="@id/headerView"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent" />
 
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardHistory"
-            style="@style/Widget.Ambieye.DashboardCard.GridItem">
-            <LinearLayout style="@style/Widget.Ambieye.DashboardCard.Content">
-                <androidx.appcompat.widget.AppCompatImageView
-                    style="@style/Widget.Ambieye.DashboardCard.Icon"
-                    android:src="@drawable/ic_dashboard_history"
-                    android:contentDescription="@null" />
-                <TextView
-                    style="@style/Widget.Ambieye.DashboardCard.Title"
-                    android:text="@string/dashboard_history" />
-                <TextView
-                    style="@style/Widget.Ambieye.DashboardCard.Subtitle"
-                    android:text="@string/dashboard_history_sub" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+            <!-- INDIVIDUAL DASHBOARD CARDS -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardActivities"
+                style="@style/Widget.Ambieye.DashboardCard.GridItem"
+                android:contentDescription="@string/dashboard_activities">
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
-</ScrollView>
+                <LinearLayout style="@style/Widget.Ambieye.DashboardCard.Content">
+                    <ImageView style="@style/Widget.Ambieye.DashboardCard.Icon"
+                        android:src="@drawable/ic_dashboard_activities"
+                        android:contentDescription="@string/dashboard_activities"/>
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Title"
+                        android:text="@string/dashboard_activities"/>
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Subtitle"
+                        android:text="@string/dashboard_activities_sub"/>
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardProgress"
+                style="@style/Widget.Ambieye.DashboardCard.GridItem">
+                <LinearLayout style="@style/Widget.Ambieye.DashboardCard.Content">
+                    <ImageView style="@style/Widget.Ambieye.DashboardCard.Icon"
+                        android:src="@drawable/ic_dashboard_progress"
+                        android:contentDescription="@string/dashboard_progress"/>
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Title"
+                        android:text="@string/dashboard_progress"/>
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Subtitle"
+                        android:text="@string/dashboard_progress_sub"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardReminders"
+                style="@style/Widget.Ambieye.DashboardCard.GridItem">
+                <LinearLayout style="@style/Widget.Ambieye.DashboardCard.Content">
+                    <ImageView style="@style/Widget.Ambieye.DashboardCard.Icon"
+                        android:src="@drawable/ic_dashboard_reminders"
+                        android:contentDescription="@string/dashboard_reminders"/>
+
+                    <!-- THIS IS THE FIX. Was "AmDbieye" -->
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Title"
+                        android:text="@string/dashboard_reminders"/>
+
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Subtitle"
+                        android:text="@string/dashboard_reminders_sub"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardReview"
+                style="@style/Widget.Ambieye.DashboardCard.GridItem">
+                <LinearLayout style="@style/Widget.Ambieye.DashboardCard.Content">
+                    <ImageView style="@style/Widget.Ambieye.DashboardCard.Icon"
+                        android:src="@drawable/ic_dashboard_review_dates"
+                        android:contentDescription="@string/dashboard_review"/>
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Title"
+                        android:text="@string/dashboard_review"/>
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Subtitle"
+                        android:text="@string/dashboard_review_sub"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardQueries"
+                style="@style/Widget.Ambieye.DashboardCard.GridItem">
+                <LinearLayout style="@style/Widget.Ambieye.DashboardCard.Content">
+                    <ImageView style="@style/Widget.Ambieye.DashboardCard.Icon"
+                        android:src="@drawable/ic_dashboard_queries"
+                        android:contentDescription="@string/dashboard_queries"/>
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Title"
+                        android:text="@string/dashboard_queries"/>
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Subtitle"
+                        android:text="@string/dashboard_queries_sub"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardHistory"
+                style="@style/Widget.Ambieye.DashboardCard.GridItem">
+                <LinearLayout style="@style/Widget.Ambieye.DashboardCard.Content">
+                    <ImageView style="@style/Widget.Ambieye.DashboardCard.Icon"
+                        android:src="@drawable/ic_dashboard_history"
+                        android:contentDescription="@string/dashboard_history"/>
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Title"
+                        android:text="@string/dashboard_history"/>
+                    <TextView style="@style/Widget.Ambieye.DashboardCard.Subtitle"
+                        android:text="@string/dashboard_history_sub"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </ScrollView>
+
+    <!-- BOTTOM NAVIGATION -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:layout_gravity="bottom"
+        android:background="@color/white"
+        app:itemIconTint="@color/nav_item_selector"
+        app:itemTextColor="@color/nav_item_selector"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/menu_bottom_nav" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
